@@ -2,12 +2,12 @@ name: Docker build images, push to DockerHub and redeploy containers
 
 on:
     push:
-        branches: [ "main" ]
+        branches: [ "*" ]
 
 env:
-    APP_NAME: my-workout-app
-    API_NAME: my-workout-api
-    DOCKERHUB_REPOSITORY_NAME: my-workout
+    APP_NAME: sets-app
+    API_NAME: sets-api
+    DOCKERHUB_REPOSITORY_NAME: sets
     DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     SERVER_HOST: ${{ secrets.SERVER_HOST }}

@@ -1,6 +1,6 @@
-# My-Workout
+# SETS
 
-<a href="http://my-workout.alexandre-vernet.fr/" target="_blank" rel="noreferrer">
+<a href="https://sets.alexandre-vernet.fr/" target="_blank" rel="noreferrer">
     <img width="400" height="400" alt="Image" src="https://github.com/user-attachments/assets/1fbd0e9f-2597-467b-9c35-bbe18a27143f" />
 </a>
 
@@ -11,7 +11,7 @@
 
 ## Introduction
 
-My-Workout est une application de suivi pour les pratiquants de musculation. Elle permet d'enregistrer et de suivre une progression sur une série d'exercices. Vous pouvez enregistrer le nombre de répétitions, de séries et la charge utilisée. Ces séances peuvent être visualisées depuis un calendrier et un graphique de progression par exercice.
+SETS est une application de suivi pour les pratiquants de musculation. Elle permet d'enregistrer et de suivre une progression sur une série d'exercices. Vous pouvez enregistrer le nombre de répétitions, de séries et la charge utilisée. Ces séances peuvent être visualisées depuis un calendrier et un graphique de progression par exercice.
 
 Vous pouvez définir un programme en choisissant vos exercices depuis une bibliothèque et agencer votre séance en choisissant l'ordre de vos exercices.
 
@@ -33,7 +33,7 @@ Vous pouvez définir un programme en choisissant vos exercices depuis une biblio
 
 L'application recense environ 190 exercices dans la bibliothèque. Chacun de ces exercices peut être ajouté à un entraînement et vous sera affiché lors de vos entraînements afin d'enregistrer la séance.
 
-![apercu bibliothèque](my-workout-app/docs/screenshots/library.png)
+![apercu bibliothèque](sets-app/docs/screenshots/library.png)
 
 Des filtres sont disponibles pour chaque groupe musculaire pour cibler une portion précise d'un muscle.
 
@@ -43,13 +43,13 @@ Vous pouvez cliquer sur un exercice pour y afficher une description ainsi qu'une
 
 En bas de la page, vous aurez de nouveau la possibilité d'ajouter / supprimer cet exercice de la séance.
 
-![detail exercice](my-workout-app/docs/screenshots/exercise-detail.png)
+![detail exercice](sets-app/docs/screenshots/exercise-detail.png)
 
 ### Salles de sport
 
 Avant de pouvoir enregistrer une séance, il vous faut au moins une salle (ex. « Basic-Fit », « Salle à la maison »). Chaque séance est rattachée à l'une d'elles, ce qui permet de filtrer votre historique, votre calendrier et vos graphiques de progression par lieu d'entraînement.
 
-![gestion des salles](my-workout-app/docs/screenshots/gym.png)
+![gestion des salles](sets-app/docs/screenshots/gym.png)
 
 ## Enregistrer une séance
 
@@ -59,7 +59,7 @@ Cette partie de l'application concerne l'enregistrement d'une séance. Il s'agit
 
 Vous pourrez ici choisir un groupe musculaire à travailler et démarrer une séance (cardio compris). L'application recommande la plus ancienne des séances effectuées, et vous demande dans quelle salle vous vous entraînez si vous en avez plusieurs.
 
-![choisir entrainement](my-workout-app/docs/screenshots/select-workout.png)
+![choisir entrainement](sets-app/docs/screenshots/select-workout.png)
 
 #### 2. Séance & chronomètre
 
@@ -69,40 +69,40 @@ Augmentez / diminuez la charge utilisée via les boutons + ou - ou en entrant un
 
 Une fois votre série effectuée, appuyez sur le chronomètre pour le lancer ; appuyez de nouveau dessus pour l'arrêter et enregistrer la série avec son temps de repos dans le tableau ci-dessous. Répétez ce principe jusqu'à vouloir changer d'exercice.
 
-![seance et chronometre](my-workout-app/docs/screenshots/workout-session.png)
+![seance et chronometre](sets-app/docs/screenshots/workout-session.png)
 
 ### Calendrier
 
 Le calendrier répertorie l'ensemble des séances réalisées. Vous pouvez filtrer par groupe musculaire pour n'afficher que lui, et swiper vers la gauche / droite pour changer de mois.
 
-![calendrier](my-workout-app/docs/screenshots/calendar.png)
+![calendrier](sets-app/docs/screenshots/calendar.png)
 
 Cliquer sur un jour en affiche le détail : chaque exercice réalisé ce jour-là, regroupé par salle, avec les séries enregistrées pour chacun.
 
-![detail d une seance](my-workout-app/docs/screenshots/calendar-session-detail.png)
+![detail d une seance](sets-app/docs/screenshots/calendar-session-detail.png)
 
 ### Statistiques
 
 La section statistiques affiche la liste des exercices que vous avez suivis, regroupés par groupe musculaire.
 
-![statistiques](my-workout-app/docs/screenshots/stats.png)
+![statistiques](sets-app/docs/screenshots/stats.png)
 
 En cliquant sur un exercice, vous visualisez votre progression : charge utilisée dans le temps (filtrable par période et par salle), poids total soulevé, répétitions totales et votre charge maximale.
 
-![graphique de progression](my-workout-app/docs/screenshots/stats-graph.png)
+![graphique de progression](sets-app/docs/screenshots/stats-graph.png)
 
 ### Mon compte
 
 La section mon compte permet de modifier votre email / mot de passe, de gérer vos salles, et de choisir votre thème parmi les 17 couleurs proposées ainsi que le mode sombre.
 
-![mon compte](my-workout-app/docs/screenshots/account.png)
+![mon compte](sets-app/docs/screenshots/account.png)
 
 ### Authentification
 
 L'application propose une authentification pour sauvegarder vos données. Vous pouvez vous connecter avec un compte déjà existant ou en créer un nouveau. Vos données sont sauvegardées côté serveur et accessibles depuis n'importe quel appareil.
 
-![page de connexion](my-workout-app/docs/screenshots/login.png)
+![page de connexion](sets-app/docs/screenshots/login.png)
 
 Créez un compte en remplissant le formulaire avec votre email et mot de passe.
 
-![page d'inscription](my-workout-app/docs/screenshots/register.png)
+![page d'inscription](sets-app/docs/screenshots/register.png)

@@ -1,0 +1,140 @@
+<header class="app-bar">
+    <div class="app-bar-title">
+        <h3>(démo)</h3>
+        <strong>{{ monthLabel | firstLetterUppercase }}</strong>
+        <small>{{ sessionCountLabel() }}</small>
+    </div>
+</header>
+
+@if (loading()) {
+    <div class="skeleton-cal-grid">
+        @for (skeleton of skeletonDays; track $index) {
+            <span class="skeleton-fill skeleton-cal-day"></span>
+        }
+    </div>
+} @else {
+    <div class="chip-row">
+        <div class="chip" [class.active]="!activeFilter" (click)="clearMuscleGroupFilter()">{{ i18n.allFilter }}</div>
+        @for (muscleGroup of muscleGroups(); track muscleGroup.id) {
+            <div class="chip" [class.active]="activeFilter?.name === muscleGroup.name"
+                 (click)="filterByMuscleGroup(muscleGroup)">
+                <span class="chip-dot" [style.background]="groupColor(muscleGroup.name)"></span>
+                {{ muscleGroup.name | firstLetterUppercase }}
+            </div>
+        }
+    </div>
+
+    <div appSwipe (swipeLeft)="nextMonth()" (swipeRight)="previousMonth()" class="swipe-area">
+        <div class="cal-grid"
+             [class.slide-next]="transitionClass() === 'slide-next'"
+             [class.slide-prev]="transitionClass() === 'slide-prev'">
+            @for (weekday of weekdays; track weekday) {
+                <div class="cal-weekday">{{ weekday }}</div>
+            }
+            @for (calendarDay of calendarDays(); track $index) {
+                @if (calendarDay) {
+                    <div class="cal-day" [class.today]="calendarDay.isToday" [class.muted]="calendarDay.muted"
+                         (click)="onDayClick(calendarDay)">
+                        {{ calendarDay.day }}
+                        <div class="cal-dots">
+                            @for (color of calendarDay.dotColors; track $index) {
+                                <span [style.background]="color"></span>
+                            }
+                        </div>
+                    </div>
+                } @else {
+                    <div></div>
+                }
+            }
+        </div>
+    </div>
+
+    <section class="sessions-feed">
+        <h2 class="sessions-feed-title">{{ i18n.monthSessionsTitle }}</h2>
+
+        @if (monthSessionDays.length === 0) {
+            <div class="sessions-empty">
+                <div class="sessions-empty-icon">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                </div>
+                <p>{{ i18n.noSessions(!!activeFilter) }}</p>
+                <a class="chip active sessions-empty-cta" [routerLink]="['/', menuUrls.workout]">
+                    {{ i18n.startWorkoutCta }}
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            </div>
+        } @else {
+            @for (week of weekGroups; track week.label) {
+                <div class="sessions-week">
+                    <div class="sessions-week-label">{{ week.label }}</div>
+                    @for (day of week.days; track day.date.getTime(); let di = $index) {
+                        <button type="button" class="session-card" [class.today]="day.isToday"
+                                [style.animation-delay.ms]="di * 60" [style.--accent]="dayAccent(day)"
+                                (click)="onDayClick(day)">
+                            <span class="session-card-date">
+                                <strong>{{ day.day }}</strong>
+                                <small>{{ weekdayLabel(day.date) }}</small>
+                            </span>
+                            <span class="session-card-pills">
+                                @for (group of dayGroupPills(day); track group.label) {
+                                    <span class="pill" [style.--pill-color]="group.color"
+                                          [style.--pill-text-color]="group.textColor">
+                                        <span class="pill-dot"></span>{{ group.label }}
+                                    </span>
+                                }
+                            </span>
+                            <svg class="session-card-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+                        </button>
+                    }
+                </div>
+            }
+        }
+    </section>
+}
+
+<div class="sheet-backdrop" [class.open]="sheetOpen()" (click)="closeSheet()"></div>
+<div class="sheet" [class.open]="sheetOpen()">
+    <div class="sheet-handle"></div>
+    <header class="sheet-header">
+        <strong>{{ sheetDateLabel | firstLetterUppercase }}</strong>
+        <button class="icon-btn" (click)="closeSheet()" [attr.aria-label]="i18n.closeSheet">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </header>
+    <div class="sheet-body">
+        @for (workout of sheetWorkouts(); track workout.workoutSummary?.id) {
+            <div class="sheet-group">
+                <div class="sheet-group-head">
+                    <div class="sheet-group-labels">
+                        <small [style.color]="groupColor(workout.muscleGroup?.name)">
+                            <span class="chip-dot" [style.background]="groupColor(workout.muscleGroup?.name)"></span>
+                            {{ workout.muscleGroup?.name | firstLetterUppercase }}
+                        </small>
+                        @if (workout.gym?.name) {
+                            <small class="sheet-group-gym">{{ workout.gym!.name }}</small>
+                        }
+                    </div>
+                    <button class="icon-btn danger small"
+                            (click)="openModalDeleteWorkout(workout.workoutSummary!.id!, workout.muscleGroup!.name!, workout.workoutSummary!.date)"
+                            [attr.aria-label]="i18n.deleteSession">
+                        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                    </button>
+                </div>
+                @for (historyGroup of workout.historyGroups; track historyGroup.exercise?.id) {
+                    <app-history-detail [exercise]="historyGroup.exercise!"
+                                        [histories]="historyGroup.histories"></app-history-detail>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<app-confirm-dialog
+    [open]="!!pendingWorkoutDeletion()"
+    [title]="i18n.deleteConfirmTitle"
+    [message]="pendingWorkoutDeletion()?.message ?? ''"
+    [confirmLabel]="i18n.deleteConfirmLabel"
+    [cancelLabel]="i18n.cancelLabel"
+    [danger]="true"
+    (confirmed)="confirmDeleteWorkout()"
+    (cancelled)="cancelDeleteWorkout()"/>

@@ -21,7 +21,7 @@ jobs:
 
             - name: Run tests
               run: bash mvnw -B clean test
-              working-directory: my-workout-api
+              working-directory: sets-api
 
     frontend-tests:
         runs-on: ubuntu-latest
@@ -34,20 +34,20 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
-                  cache-dependency-path: my-workout-app/package-lock.json
+                  cache-dependency-path: sets-app/package-lock.json
 
             - name: Install dependencies
               run: npm ci
-              working-directory: my-workout-app
+              working-directory: sets-app
 
             - name: Lint
               run: npm run lint
-              working-directory: my-workout-app
+              working-directory: sets-app
 
             - name: Run tests
               run: npm run test
-              working-directory: my-workout-app
+              working-directory: sets-app
 
             - name: Build
               run: npm run build
-              working-directory: my-workout-app
+              working-directory: sets-app

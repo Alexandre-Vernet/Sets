@@ -46,6 +46,8 @@ services:
       - POSTGRES_PASSWORD=my-workout-dev
     ports:
       - "5008:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 
 volumes:
   postgres_data:

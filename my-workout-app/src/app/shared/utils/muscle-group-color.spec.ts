@@ -21,7 +21,7 @@ describe('getMuscleGroupColor', () => {
 
 describe('getMuscleGroupLabel', () => {
     it('returns the mapped label for a known muscle group', () => {
-        expect(getMuscleGroupLabel('pectoraux')).toBe('Pecs');
+        expect(getMuscleGroupLabel('pectoraux')).toBe('Pectoraux');
     });
 
     it('falls back to the raw name for an unknown muscle group', () => {

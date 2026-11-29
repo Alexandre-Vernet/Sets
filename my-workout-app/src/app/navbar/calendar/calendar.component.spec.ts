@@ -154,7 +154,7 @@ describe('CalendarComponent', () => {
             ]);
             const day = component['monthSessionDays'][0];
 
-            expect(component['dayGroupPills'](day).map((p: { label: string }) => p.label)).toEqual(['Pecs', 'Jambes']);
+            expect(component['dayGroupPills'](day).map((p: { label: string }) => p.label)).toEqual(['Pectoraux', 'Jambes']);
 
             component['filterByMuscleGroup']({ id: 2, name: 'jambes' });
 

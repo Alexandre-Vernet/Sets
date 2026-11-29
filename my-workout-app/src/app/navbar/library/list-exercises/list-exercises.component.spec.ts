@@ -205,8 +205,8 @@ describe('ListExercisesComponent', () => {
         it('groups exercises by muscle group, sorted by label', () => {
             const groups = component['groupedExercises'];
 
-            expect(groups.map((g: { label: string }) => g.label)).toEqual(['Jambes', 'Pecs']);
-            expect(groups.find((g: { label: string }) => g.label === 'Pecs')?.exercises).toEqual([pectoraux]);
+            expect(groups.map((g: { label: string }) => g.label)).toEqual(['Jambes', 'Pectoraux']);
+            expect(groups.find((g: { label: string }) => g.label === 'Pectoraux')?.exercises).toEqual([pectoraux]);
             expect(groups.find((g: { label: string }) => g.label === 'Jambes')?.exercises).toEqual([jambes]);
         });
     });

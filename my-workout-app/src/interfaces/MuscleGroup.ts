@@ -20,7 +20,7 @@ export type MuscleGroupKey =
 
 export const muscleGroupMap: Record<MuscleGroupKey, MuscleGroupInfo> = {
     pectoraux: {
-        label: 'Pecs',
+        label: 'Pectoraux',
         color: '#d50000'
     },
     triceps: {
@@ -44,7 +44,7 @@ export const muscleGroupMap: Record<MuscleGroupKey, MuscleGroupInfo> = {
         color: '#8e24aa'
     },
     abdominaux: {
-        label: 'Abdos',
+        label: 'Abdominaux',
         color: '#0b8043'
     },
     cardio: {

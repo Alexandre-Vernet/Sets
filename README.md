@@ -66,7 +66,7 @@ Here you can choose a muscle group to train and start a session (including cardi
 
 At the top of the screen, you will see the exercises to be performed during the chosen session (sorted according to your preference set in the library). You can switch exercises by tapping a step or swiping left/right.
 
-Increase/decrease the weight used via the + or - buttons or by entering a number in the field. Same principle for repetitions. The field is pre-filled with the last weight used for this exercise.
+Increase/decrease the weight used via the + or - buttons or by entering a number in the field. Same principle for repetitions. The field is pre-filled with your best set from your last session on this exercise — ranked by estimated one-rep max (Epley formula: `weight × (1 + reps / 30)`) rather than just the heaviest weight, so a lighter set with more reps can still win over a heavier one with fewer.
 
 Once your set is complete, tap the timer to start it; tapping it again stops it and logs the set with its rest time in the table below. Repeat this process until you want to switch to another exercise.
 

@@ -93,7 +93,7 @@ public class HistoryServiceTest {
 
 
     @Test
-    void shouldFindLastHistory() {
+    void shouldFindBestSetOfLastSession() {
         for (int i = 1; i < 4; i++) {
             WorkoutEntity w = WorkoutEntity.builder()
                 .user(userEntity)
@@ -115,9 +115,129 @@ public class HistoryServiceTest {
             }
         }
 
+        // Last session (i = 3) logged 54/55/56/57 kg at a constant 10 reps: with reps
+        // equal, the highest weight has the highest estimated 1RM, not the first set
+        // logged.
         History history = service.findLastHistoryWeightByExerciseId(userEntity, exerciseEntity.getId(), null);
         assertNotNull(history);
-        assertEquals(54F, history.getWeight());
+        assertEquals(57F, history.getWeight());
+    }
+
+    @Test
+    void shouldPreferHigherRepsAtTheSameWeightWithinLastSession() {
+        WorkoutEntity workoutEntity = workoutRepository.save(WorkoutEntity.builder()
+            .user(userEntity)
+            .muscleGroup(muscleGroupEntity)
+            .gym(gymEntity)
+            .date(LocalDateTime.of(2026, 1, 1, 0, 0))
+            .build());
+
+        for (short reps : new short[] { 10, 10, 11, 10 }) {
+            historyRepository.save(HistoryEntity.builder()
+                .exercise(exerciseEntity)
+                .reps(reps)
+                .weight(60F)
+                .unilateral(true)
+                .workout(workoutEntity)
+                .build());
+        }
+
+        History history = service.findLastHistoryWeightByExerciseId(userEntity, exerciseEntity.getId(), null);
+        assertNotNull(history);
+        assertEquals(60F, history.getWeight());
+        assertEquals((short) 11, history.getReps());
+    }
+
+    @Test
+    void shouldPreferHigherWeightAtTheSameRepsWithinLastSession() {
+        WorkoutEntity workoutEntity = workoutRepository.save(WorkoutEntity.builder()
+            .user(userEntity)
+            .muscleGroup(muscleGroupEntity)
+            .gym(gymEntity)
+            .date(LocalDateTime.of(2026, 1, 1, 0, 0))
+            .build());
+
+        for (float weight : new float[] { 60F, 62F, 62F }) {
+            historyRepository.save(HistoryEntity.builder()
+                .exercise(exerciseEntity)
+                .reps((short) 8)
+                .weight(weight)
+                .unilateral(true)
+                .workout(workoutEntity)
+                .build());
+        }
+
+        History history = service.findLastHistoryWeightByExerciseId(userEntity, exerciseEntity.getId(), null);
+        assertNotNull(history);
+        assertEquals(62F, history.getWeight());
+        assertEquals((short) 8, history.getReps());
+    }
+
+    @Test
+    void shouldPickHigherEstimatedOneRepMaxWhenWeightAndRepsBothDiffer() {
+        WorkoutEntity workoutEntity = workoutRepository.save(WorkoutEntity.builder()
+            .user(userEntity)
+            .muscleGroup(muscleGroupEntity)
+            .gym(gymEntity)
+            .date(LocalDateTime.of(2026, 1, 1, 0, 0))
+            .build());
+
+        // 60kg x8 (estimated 1RM ~76) vs 62kg x6 (estimated 1RM ~74.4): more reps at a
+        // slightly lower weight wins over fewer reps at a slightly higher one.
+        historyRepository.save(HistoryEntity.builder()
+            .exercise(exerciseEntity)
+            .reps((short) 8)
+            .weight(60F)
+            .unilateral(true)
+            .workout(workoutEntity)
+            .build());
+        historyRepository.save(HistoryEntity.builder()
+            .exercise(exerciseEntity)
+            .reps((short) 6)
+            .weight(62F)
+            .unilateral(true)
+            .workout(workoutEntity)
+            .build());
+
+        History history = service.findLastHistoryWeightByExerciseId(userEntity, exerciseEntity.getId(), null);
+        assertNotNull(history);
+        assertEquals(60F, history.getWeight());
+        assertEquals((short) 8, history.getReps());
+    }
+
+    @Test
+    void shouldNotPickABetterSetFromAnOlderSessionThanTheLastOne() {
+        WorkoutEntity olderWorkout = workoutRepository.save(WorkoutEntity.builder()
+            .user(userEntity)
+            .muscleGroup(muscleGroupEntity)
+            .gym(gymEntity)
+            .date(LocalDateTime.of(2026, 1, 1, 0, 0))
+            .build());
+        historyRepository.save(HistoryEntity.builder()
+            .exercise(exerciseEntity)
+            .reps((short) 10)
+            .weight(100F)
+            .unilateral(true)
+            .workout(olderWorkout)
+            .build());
+
+        WorkoutEntity lastWorkout = workoutRepository.save(WorkoutEntity.builder()
+            .user(userEntity)
+            .muscleGroup(muscleGroupEntity)
+            .gym(gymEntity)
+            .date(LocalDateTime.of(2026, 1, 2, 0, 0))
+            .build());
+        historyRepository.save(HistoryEntity.builder()
+            .exercise(exerciseEntity)
+            .reps((short) 10)
+            .weight(40F)
+            .unilateral(true)
+            .workout(lastWorkout)
+            .build());
+
+        History history = service.findLastHistoryWeightByExerciseId(userEntity, exerciseEntity.getId(), null);
+        assertNotNull(history);
+        assertEquals(40F, history.getWeight());
     }
 
     @Test

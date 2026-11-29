@@ -65,7 +65,7 @@ Vous pourrez ici choisir un groupe musculaire à travailler et démarrer une sé
 
 Vous retrouverez tout en haut de l'écran les exercices à effectuer durant la séance choisie (triés selon votre préférence définie depuis la bibliothèque). Vous pouvez changer d'exercice en cliquant sur une étape ou en swipant vers la gauche / droite.
 
-Augmentez / diminuez la charge utilisée via les boutons + ou - ou en entrant un nombre dans le champ. Même principe pour les répétitions. Le champ est pré-rempli avec la dernière charge utilisée pour cet exercice.
+Augmentez / diminuez la charge utilisée via les boutons + ou - ou en entrant un nombre dans le champ. Même principe pour les répétitions. Le champ est pré-rempli avec votre meilleure série de la dernière séance sur cet exercice — classée selon la 1RM estimée (formule d'Epley : `poids × (1 + répétitions / 30)`) plutôt que la charge la plus lourde, pour qu'une série plus légère mais avec plus de répétitions puisse l'emporter sur une plus lourde avec moins de répétitions.
 
 Une fois votre série effectuée, appuyez sur le chronomètre pour le lancer ; appuyez de nouveau dessus pour l'arrêter et enregistrer la série avec son temps de repos dans le tableau ci-dessous. Répétez ce principe jusqu'à vouloir changer d'exercice.
 

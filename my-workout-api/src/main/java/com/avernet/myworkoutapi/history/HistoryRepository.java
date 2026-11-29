@@ -20,24 +20,37 @@ public interface HistoryRepository extends JpaRepository<HistoryEntity, Long> {
         """)
     Optional<HistoryEntity> findByIdAndWorkoutUserId(@Param("historyId") Long historyId, @Param("userId") Long userId);
 
-    // Prefers the last history recorded at the given gym, but falls back to the last
-    // history at any gym when there's none for that gym yet (e.g. a gym just created,
+    // Prefers the last session recorded at the given gym, but falls back to the last
+    // session at any gym when there's none for that gym yet (e.g. a gym just created,
     // or history recorded before this user had more than one) — this is a silent
     // pre-fill suggestion, so it should never come up empty just because the exact gym
     // has no data yet. Unlike this query, the stats/graphs queries below filter
     // strictly: there, the gym is an explicit filter the user picked, not a preference.
     @Query("""
-            SELECT h FROM HistoryEntity h
+            SELECT w.id FROM HistoryEntity h
             LEFT JOIN h.workout w
             LEFT JOIN h.exercise e
             WHERE e.id = :exerciseId
             AND w.user.id = :userId
-            ORDER BY CASE WHEN :gymId IS NOT NULL AND w.gym.id = :gymId THEN 0 ELSE 1 END, w.date DESC, h.id ASC
+            ORDER BY CASE WHEN :gymId IS NOT NULL AND w.gym.id = :gymId THEN 0 ELSE 1 END, w.date DESC, w.id ASC
             LIMIT 1
         """)
-    HistoryEntity findFirstByExerciseIdAndWorkoutUserIdAndGymIdOrderByWorkoutDate(
+    Long findLastWorkoutIdByExerciseIdAndUserIdAndGymId(
         @Param("userId") Long userId, @Param("exerciseId") Long exerciseId, @Param("gymId") Long gymId
     );
+
+    // Picks the best set of that session rather than just the first or last one logged:
+    // ranked by estimated one-rep max (Epley: weight * (1 + reps / 30)), which gives a
+    // single comparable score even when weight and reps both differ between sets (e.g.
+    // 60kg x8 vs 62kg x6). Missing weight/reps count as 0 rather than excluding the set.
+    @Query("""
+            SELECT h FROM HistoryEntity h
+            WHERE h.workout.id = :workoutId
+            AND h.exercise.id = :exerciseId
+            ORDER BY (COALESCE(h.weight, 0.0) * (1 + (COALESCE(h.reps, 0) / 30.0))) DESC, h.id ASC
+            LIMIT 1
+        """)
+    HistoryEntity findBestSetByWorkoutIdAndExerciseId(@Param("workoutId") Long workoutId, @Param("exerciseId") Long exerciseId);
 
     @Query("""
             SELECT h FROM HistoryEntity h

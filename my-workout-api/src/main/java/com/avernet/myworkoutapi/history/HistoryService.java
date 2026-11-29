@@ -45,7 +45,12 @@ public class HistoryService {
 
     @Transactional(readOnly = true)
     public History findLastHistoryWeightByExerciseId(UserEntity userEntity, Long exerciseId, Long gymId) {
-        HistoryEntity historyEntity = historyRepository.findFirstByExerciseIdAndWorkoutUserIdAndGymIdOrderByWorkoutDate(userEntity.getId(), exerciseId, gymId);
+        Long lastWorkoutId = historyRepository.findLastWorkoutIdByExerciseIdAndUserIdAndGymId(userEntity.getId(), exerciseId, gymId);
+        if (lastWorkoutId == null) {
+            return historyMapper.toDto(null);
+        }
+
+        HistoryEntity historyEntity = historyRepository.findBestSetByWorkoutIdAndExerciseId(lastWorkoutId, exerciseId);
         return historyMapper.toDto(historyEntity);
     }
 

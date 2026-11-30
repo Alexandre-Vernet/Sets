@@ -1,51 +1,61 @@
+version: '3'
 services:
-  my-workout-app:
-    image: alexv31/my-workout:app
+  sets-app:
+    restart: always
+    image: alexv31/sets:app
     networks:
-      - my-workout-network
+      - sets-network
     ports:
-      - "3008:80"
-      - "3009:443"
+      - "3020:80"
 
-  my-workout-api:
-    image: alexv31/my-workout:api
+  sets-api:
+    restart: always
+    image: alexv31/sets:api
     depends_on:
-      - my-workout-db
+      - sets-db
     environment:
-      - spring.application.name=my-workout-api
+      - spring.application.name=sets-api
       - spring.datasource.url=
       - spring.datasource.username=
       - spring.datasource.password=
-      - spring.jpa.hibernate.ddl-auto=
+      - spring.jpa.hibernate.ddl-auto=validate
       - spring.flyway.locations=classpath:db/migration
-      - spring.flyway.baseline-on-migrate=
+      - spring.flyway.baseline-on-migrate=false
       - server.servlet.context-path=/api
-      - allowed.origin=
+      - allowed.origin=https://sets.alexandre-vernet.fr
       - security.jwt.secret-key=
       - security.jwt.expiration-time=
       - security.jwt.refresh.expiration-time=
-      - logging.level.org.springframework.security=
+      - logging.level.org.springframework.security=info
       - server.port=80
-      - server.address=
+      - server.address=0.0.0.0
       - gemini.api.key=
-      - sentry.dsn=
-      - sentry.send-default-pii=
-    networks:
-      - my-workout-network
-    ports:
-      - "4008:80"
+      - spring.mail.host=
+      - spring.mail.port=
+      - spring.mail.username=
+      - spring.mail.password=
+      - spring.mail.properties.mail.smtp.auth=true
+      - spring.mail.properties.mail.smtp.starttls.enable=true
+      - spring.mail.properties.mail.smtp.connectiontimeout=5000
+      - spring.mail.properties.mail.smtp.timeout=5000
+      - spring.mail.properties.mail.smtp.writetimeout=5000
 
-  my-workout-db:
-    image: postgres:17
+    networks:
+      - sets-network
+    ports:
+      - "4020:80"
+
+  sets-db:
+    image: postgres
     restart: always
     networks:
-      - my-workout-network
+      - sets-network
     environment:
-      - POSTGRES_DB=my-workout-local
-      - POSTGRES_USER=my-workout-dev
-      - POSTGRES_PASSWORD=my-workout-dev
+      - POSTGRES_DB=
+      - POSTGRES_USER=
+      - POSTGRES_PASSWORD=
     ports:
-      - "5008:5432"
+      - "5020:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -53,5 +63,5 @@ volumes:
   postgres_data:
 
 networks:
-  my-workout-network:
+  sets-network:
     driver: bridge

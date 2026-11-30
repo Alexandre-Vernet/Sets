@@ -89,10 +89,30 @@ img {
 }
 
 /* Above phone/small-tablet width, routed pages cap their own width and center
-   themselves (see each page's :host media query) instead of stretching edge to
-   edge; this gives that centered column something to visually sit on. */
+   themselves (see src/page-layout.scss's desktop-page() mixin) instead of
+   stretching edge to edge; this gives that centered column something to
+   visually sit on, rather than a flat, uninvolved gray. */
 @media (min-width: 768px) {
     body {
         background: var(--chips-background-color);
+    }
+}
+
+/* From a true desktop width, the flat tablet backdrop above is replaced by an
+   ambient glow built from the active color preset's own primary tokens (so it
+   follows whichever of the 17 presets is selected, in both themes) instead of
+   a hardcoded color. Routed pages then float on top of it as glass panels
+   (see desktop-page()) instead of looking like a mobile screen centered on an
+   empty background. Fixed to the viewport rather than the (scrollable) page,
+   like a backdrop rather than page content. */
+@media (min-width: 1024px) {
+    body {
+        background-color: var(--chips-background-color);
+        background-image:
+            radial-gradient(900px circle at 8% -12%, color-mix(in srgb, var(--p-primary-400) 26%, transparent), transparent 60%),
+            radial-gradient(760px circle at 104% -6%, color-mix(in srgb, var(--p-primary-600) 20%, transparent), transparent 55%),
+            linear-gradient(165deg, var(--card-background) 0%, var(--chips-background-color) 100%);
+        background-repeat: no-repeat;
+        background-attachment: fixed;
     }
 }

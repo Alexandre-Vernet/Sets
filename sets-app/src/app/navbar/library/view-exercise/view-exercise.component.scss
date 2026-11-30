@@ -1,5 +1,6 @@
 @use "../../../../skeleton";
 @use "../../../../buttons";
+@use "../../../../page-layout" as layout;
 
 @keyframes exercise-hero-in {
     from {
@@ -40,14 +41,10 @@
 }
 
 /* This renders inside the library's full-viewport overlay (see list-exercises),
-   so it centers itself here rather than relying on an ancestor's width. */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 640px;
-        margin-inline: auto;
-    }
-}
+   so it centers itself here rather than relying on an ancestor's width.
+   $panel: false - the overlay it lives in already is the full-bleed card, a
+   second floating panel here would just nest one card inside another. */
+@include layout.desktop-page(640px, $panel: false);
 
 .exercise-back {
     width: 38px;

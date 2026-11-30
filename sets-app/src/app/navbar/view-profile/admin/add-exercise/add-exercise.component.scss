@@ -1,5 +1,6 @@
 @use "../../../../../fields";
 @use "../../../../../buttons";
+@use "../../../../../page-layout" as layout;
 
 @keyframes panel-in {
     from {
@@ -17,14 +18,9 @@
     padding-bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-offset) + 16px);
 }
 
-/* Routed page: center the column above phone/tablet width. */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 640px;
-        margin-inline: auto;
-    }
-}
+/* Routed page: center the column above phone/tablet width and float it as a
+   panel from desktop width. */
+@include layout.desktop-page(640px);
 
 .add-exercise h1 {
     font-size: 1.3rem;

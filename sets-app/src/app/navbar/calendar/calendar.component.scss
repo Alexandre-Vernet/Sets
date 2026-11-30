@@ -1,14 +1,10 @@
 @use "../../../skeleton";
+@use "../../../page-layout" as layout;
 
-/* Routed page: center the column above phone/tablet width (the day-detail
-   sheet stays `position: fixed`, so it's unaffected). */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 640px;
-        margin-inline: auto;
-    }
-}
+/* Routed page: center the column above phone/tablet width and float it as a
+   panel from desktop width (the day-detail sheet stays `position: fixed`, so
+   it's unaffected - see its own desktop override further down). */
+@include layout.desktop-page(640px);
 
 .app-bar {
     display: flex;
@@ -483,4 +479,35 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Above phone/tablet width, the day detail becomes a centered modal instead
+   of a mobile bottom-sheet - same backdrop/open state, just different
+   geometry/transition. */
+@media (min-width: 768px) {
+    .sheet {
+        inset: auto;
+        left: 50%;
+        top: 50%;
+        width: calc(100% - 48px);
+        max-width: 520px;
+        max-height: min(640px, calc(100vh - 80px));
+        border-radius: var(--radius-lg);
+        padding: 22px 26px;
+        box-shadow: var(--shadow-elevated);
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(.94);
+        transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), opacity .25s ease;
+
+        &.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    }
+
+    .sheet-handle {
+        display: none;
+    }
 }

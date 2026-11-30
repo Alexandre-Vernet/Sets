@@ -2,6 +2,7 @@
 @use "../../../../overlay";
 @use "../../../../fields";
 @use "../../../../buttons";
+@use "../../../../page-layout" as layout;
 
 @keyframes gym-card-in {
     from {
@@ -17,14 +18,9 @@
     }
 }
 
-/* Routed page: center the column above phone/tablet width. */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 640px;
-        margin-inline: auto;
-    }
-}
+/* Routed page: center the column above phone/tablet width and float it as a
+   panel from desktop width. */
+@include layout.desktop-page(640px);
 
 .app-bar {
     display: flex;

@@ -1,19 +1,15 @@
 @use "../../../../chips";
 @use "../../../../skeleton";
+@use "../../../../page-layout" as layout;
 
 .library {
     margin: 12px;
 }
 
-/* Routed page: center the column above phone/tablet width (the exercise
-   detail overlay stays `position: fixed`, so it's unaffected). */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 920px;
-        margin-inline: auto;
-    }
-}
+/* Routed page: center the column above phone/tablet width and float it as a
+   panel from desktop width (the exercise detail overlay stays
+   `position: fixed`, so it's unaffected). */
+@include layout.desktop-page(920px);
 
 @media (min-width: 768px) {
     .skeleton-grid,
@@ -61,12 +57,13 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: var(--chips-background-color);
-    border: 1.5px solid transparent;
+    background: var(--card-background);
+    border: 1.5px solid var(--chips-background-color);
     border-radius: var(--radius-md);
     padding: 11px 16px;
     margin-bottom: 14px;
-    transition: border-color .25s;
+    box-shadow: var(--card-shadow);
+    transition: border-color .25s, box-shadow .25s;
 
     &:focus-within {
         border-color: var(--p-primary-400);

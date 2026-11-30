@@ -1,4 +1,5 @@
 @use "../../../../skeleton";
+@use "../../../../page-layout" as layout;
 
 @keyframes slideFromRight {
     from {
@@ -58,14 +59,11 @@
     padding-bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-offset) + 16px);
 }
 
-/* Routed page: center the column above phone/tablet width. */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 640px;
-        margin-inline: auto;
-    }
-}
+/* Routed page: center the column above phone/tablet width and float it as a
+   panel from desktop width. Uses the solid --card-background rather than the
+   default glass surface: .hero-card below is already a glass panel, and
+   stacking two blurred layers would just look muddy. */
+@include layout.desktop-page(640px, $surface: var(--card-background), $blur-panel: false);
 
 /* Progress track read from --progress, set by the template. */
 .exercise-rail {

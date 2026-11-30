@@ -1,21 +1,18 @@
 @use "../../../../skeleton";
 @use "../../../../sections";
 @use "../../../../chips";
+@use "../../../../page-layout" as layout;
 
 .graph {
     margin: 12px;
     padding-bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-offset) + 16px);
 }
 
-/* Routed page: center the column above phone/tablet width, and let the
-   chart use the extra room. */
-@media (min-width: 768px) {
-    :host {
-        display: block;
-        max-width: 760px;
-        margin-inline: auto;
-    }
+/* Routed page: center the column above phone/tablet width, float it as a
+   panel from desktop width, and let the chart use the extra room. */
+@include layout.desktop-page(760px);
 
+@media (min-width: 768px) {
     .chart-card {
         height: 320px;
     }

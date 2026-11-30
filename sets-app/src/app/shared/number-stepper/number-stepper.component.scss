@@ -56,7 +56,13 @@
 
     input {
         width: 100%;
-        max-width: 80px;
+        // In `ch`, not `px`: the cap must scale with the font size (incl. the
+        // user's OS text-size setting) or a value like "497,5" gets clipped
+        // to "497," on phones with a larger system font — the font grows but
+        // a fixed-px cap doesn't, so the text overflows the input and the
+        // browser silently truncates it instead of wrapping.
+        max-width: 6ch;
+        min-width: 0;
         border: none;
         background: transparent;
         text-align: center;
@@ -100,7 +106,7 @@
 
     .stepper-value input {
         font-size: 1rem;
-        max-width: 64px;
+        max-width: 6ch;
     }
 
     .stepper-suffix {
@@ -122,7 +128,8 @@
         }
 
         .stepper-value input {
-            max-width: 46px;
+            font-size: .9rem;
+            max-width: 6ch;
         }
     }
 }

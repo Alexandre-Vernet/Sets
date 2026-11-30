@@ -46,14 +46,14 @@ services:
       - "4020:80"
 
   sets-db:
-    image: postgres
+    image: postgres:17
     restart: always
     networks:
       - sets-network
     environment:
-      - POSTGRES_DB=
-      - POSTGRES_USER=
-      - POSTGRES_PASSWORD=
+      - POSTGRES_DB=sets
+      - POSTGRES_USER=sets
+      - POSTGRES_PASSWORD=sets
     ports:
       - "5020:5432"
     volumes:

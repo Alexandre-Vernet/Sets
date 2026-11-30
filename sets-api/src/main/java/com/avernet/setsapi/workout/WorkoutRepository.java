@@ -24,7 +24,8 @@ public interface WorkoutRepository extends JpaRepository<WorkoutEntity, Long> {
         SELECT w FROM WorkoutEntity w
             LEFT JOIN FETCH w.histories
                 WHERE w.user.id = :userId
-                AND w.date BETWEEN :start and :end
+                AND w.date >= :start
+                AND w.date < :end
         """)
     List<WorkoutEntity> findByUserIdAndDateBetween(@Param("userId") Long userId,
                                                    @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);

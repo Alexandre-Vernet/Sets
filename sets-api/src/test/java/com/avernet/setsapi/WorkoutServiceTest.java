@@ -257,6 +257,24 @@ public class WorkoutServiceTest {
     }
 
     @Test
+    void shouldFindWorkoutLoggedLateOnLastDayOfRange() {
+        LocalDate end = LocalDate.now().plusMonths(1);
+
+        WorkoutEntity workoutEntity = WorkoutEntity.builder()
+            .user(userEntity)
+            .muscleGroup(muscleGroupEntity)
+            .gym(gymEntity)
+            .date(end.atTime(23, 59, 0))
+            .build();
+        workoutRepository.save(workoutEntity);
+
+        LocalDate start = LocalDate.now();
+        List<Workout> workoutList = service.findByDate(userEntity, start, end);
+        assertNotNull(workoutList);
+        assertEquals(1, workoutList.size());
+    }
+
+    @Test
     void shouldNotFindOthersWorkoutUserByDate() {
         UserEntity otherUser = userRepository.findById(2L).orElseThrow(UserNotFoundException::new);
         GymEntity otherUserGym = gymRepository.save(GymEntity.builder().name("Salle par défaut").active(true).user(otherUser).build());

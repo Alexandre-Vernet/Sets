@@ -91,7 +91,7 @@ public class WorkoutService {
         List<WorkoutEntity> workoutEntityList = workoutRepository.findByUserIdAndDateBetween(
             userEntity.getId(),
             start.atStartOfDay(),
-            end.atStartOfDay()
+            end.plusDays(1).atStartOfDay()
         );
         return workoutMapper.toDtoList(workoutEntityList);
     }

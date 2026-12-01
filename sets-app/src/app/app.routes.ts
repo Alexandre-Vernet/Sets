@@ -18,6 +18,7 @@ import { AddExerciseComponent } from './navbar/view-profile/admin/add-exercise/a
 import { defaultHomePageGuard } from './auth/default-home-page.guard';
 import { NotFoundComponent } from "./shared/not-found/not-found.component";
 import { ListGymComponent } from './navbar/view-profile/list-gym/list-gym.component';
+import { I18N } from './shared/i18n/i18n';
 
 
 export const appRoutes: Route[] = [
@@ -28,6 +29,7 @@ export const appRoutes: Route[] = [
         // shareable URL and working browser back button.
         path: MenuUrls.library,
         component: ListExercisesComponent,
+        title: I18N.library.listExercises.title,
         children: [
             {
                 path: 'exercise/:exerciseId',
@@ -42,6 +44,7 @@ export const appRoutes: Route[] = [
     {
         path: MenuUrls.calendar,
         component: CalendarComponent,
+        title: I18N.navbar.calendar,
         canActivate: [authGuard]
     },
     {
@@ -49,11 +52,13 @@ export const appRoutes: Route[] = [
         children: [
             {
                 path: 'select-muscle-group-workout',
-                component: SelectMuscleGroupWorkoutComponent
+                component: SelectMuscleGroupWorkoutComponent,
+                title: I18N.workout.selectMuscleGroup.title
             },
             {
                 path: 'workout-session/:muscleGroupId',
-                component: WorkoutSessionComponent
+                component: WorkoutSessionComponent,
+                title: I18N.navbar.workout
             },
             {
                 path: '**',
@@ -68,7 +73,8 @@ export const appRoutes: Route[] = [
         children: [
             {
                 path: '',
-                component: StatsComponent
+                component: StatsComponent,
+                title: I18N.stats.stats.title
             },
             {
                 path: 'graphs/:exerciseId',
@@ -85,11 +91,13 @@ export const appRoutes: Route[] = [
         children: [
             {
                 path: 'view-profile',
-                component: ViewProfileComponent
+                component: ViewProfileComponent,
+                title: I18N.navbar.profile
             },
             {
                 path: 'gym',
-                component: ListGymComponent
+                component: ListGymComponent,
+                title: I18N.viewProfile.listGym.title
             },
             {
                 path: '**',
@@ -103,11 +111,13 @@ export const appRoutes: Route[] = [
         children: [
             {
                 path: 'add-exercise',
-                component: AddExerciseComponent
+                component: AddExerciseComponent,
+                title: I18N.viewProfile.addExercise.titleAdd
             },
             {
                 path: 'update-exercise/:exerciseId',
-                component: AddExerciseComponent
+                component: AddExerciseComponent,
+                title: I18N.viewProfile.addExercise.titleEdit
             },
             {
                 path: '**',
@@ -121,15 +131,18 @@ export const appRoutes: Route[] = [
         children: [
             {
                 path: 'login',
-                component: LoginComponent
+                component: LoginComponent,
+                title: I18N.auth.login.title
             },
             {
                 path: 'register',
-                component: RegisterComponent
+                component: RegisterComponent,
+                title: I18N.auth.register.title
             },
             {
                 path: 'reset-password',
-                component: ResetPasswordComponent
+                component: ResetPasswordComponent,
+                title: I18N.auth.resetPassword.title
             },
             {
                 path: '**',
@@ -139,7 +152,8 @@ export const appRoutes: Route[] = [
     },
     {
         path: 'not-found',
-        component: NotFoundComponent
+        component: NotFoundComponent,
+        title: I18N.common.notFound.title
     },
     {
         path: '**',

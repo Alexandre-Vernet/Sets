@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /calendar
+Disallow: /workout
+Disallow: /stats
+Disallow: /user
+Disallow: /admin
+Disallow: /auth/reset-password
+
+Sitemap: https://sets.alexandre-vernet.fr/sitemap.xml

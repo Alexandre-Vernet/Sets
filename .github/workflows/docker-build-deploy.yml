@@ -2,7 +2,7 @@ name: Docker build images, push to DockerHub and redeploy containers
 
 on:
     push:
-        branches: [ "*" ]
+        branches: [ "main" ]
 
 env:
     APP_NAME: sets-app

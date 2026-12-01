@@ -3,7 +3,7 @@
   "short_name": "Sets",
   "description": "Suivi de musculation : séances par groupe musculaire, logging de séries et de poids, calendrier d'entraînement et statistiques de progression.",
   "lang": "fr",
-  "theme_color": "#1ca699",
+  "theme_color": "#13aecc",
   "background_color": "#fafafa",
   "display": "standalone",
   "scope": "./",

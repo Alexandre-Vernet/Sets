@@ -5,9 +5,9 @@ on:
         branches: [ "main" ]
 
 env:
-    APP_NAME: my-workout-app
-    API_NAME: my-workout-api
-    DOCKERHUB_REPOSITORY_NAME: my-workout
+    APP_NAME: sets-app
+    API_NAME: sets-api
+    DOCKERHUB_REPOSITORY_NAME: sets
     DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     SERVER_HOST: ${{ secrets.SERVER_HOST }}
@@ -16,18 +16,22 @@ env:
     SERVER_PORT: ${{ secrets.SERVER_PORT }}
 
 jobs:
+    tests:
+        uses: ./.github/workflows/test.yml
+
     build-push-images:
+        needs: tests
         runs-on: ubuntu-latest
         environment: production
         steps:
-            -   uses: actions/checkout@v3
+            -   uses: actions/checkout@v7
             -   name: Build images app and api
                 run: |
                     docker build -t  ${{ env.DOCKERHUB_REPOSITORY_NAME }}:app -f ${{ env.APP_NAME }}/Dockerfile .
                     docker build -t  ${{ env.DOCKERHUB_REPOSITORY_NAME }}:api -f ${{ env.API_NAME }}/Dockerfile .
 
             -   name: Login to Docker Hub
-                uses: docker/login-action@v3
+                uses: docker/login-action@v4
                 with:
                     username: ${{ env.DOCKERHUB_USERNAME }}
                     password: ${{ env.DOCKERHUB_TOKEN }}
@@ -59,8 +63,8 @@ jobs:
         runs-on: ubuntu-latest
         environment: production
         steps:
-            -   name: executing remote ssh commands using password
-                uses: appleboy/ssh-action@v1.1.0
+            -   name: executing remote ssh commands using a deploy key
+                uses: appleboy/ssh-action@v1.2.5
                 with:
                     host: ${{ env.SERVER_HOST }}
                     username: ${{ env.SERVER_USERNAME }}

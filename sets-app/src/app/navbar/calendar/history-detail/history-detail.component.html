@@ -1,0 +1,31 @@
+<a class="history-exercise-name" [routerLink]="['/', 'library', 'exercise', exercise().id]">
+    {{ exercise().name }}
+</a>
+
+<div class="history-sets">
+    @for (history of histories(); track history.id) {
+        <span class="history-set">
+            @if (history?.reps) {
+                <span>{{ history.reps }}</span>
+            }
+            @if (history.reps && history.weight) {
+                <span>{{ i18n.timesSeparator }}</span>
+            }
+            @if (history.weight) {
+                <span>{{ history.weight }} {{ i18n.weightUnit }}</span>
+            }
+            @if (!history.weight && history.reps === 1) {
+                <span>{{ i18n.repSingular }}</span>
+            }
+            @if (!history.weight && (history.reps ?? 0) > 1) {
+                <span>{{ i18n.repPlural }}</span>
+            }
+            @if (history.unilateral) {
+                <span class="history-set-unilateral">{{ i18n.unilateralMarker }}</span>
+            }
+            @if (!history.weight && !history.reps && history.duration) {
+                <span>{{ history.duration | convertTime }}</span>
+            }
+        </span>
+    }
+</div>

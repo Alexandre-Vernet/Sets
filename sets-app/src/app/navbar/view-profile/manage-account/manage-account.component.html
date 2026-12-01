@@ -1,0 +1,83 @@
+<div class="section">
+    <h2 class="section-title">
+        <span class="section-icon">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/>
+            </svg>
+        </span>
+        {{ i18n.title }}
+    </h2>
+
+    <form [formGroup]="formGroup" class="account-form">
+        <div class="field">
+            <input id="email" type="email" formControlName="email" placeholder=" " autocomplete="email"/>
+            <label for="email">{{ i18n.emailLabel }}</label>
+        </div>
+        @if (formGroup.controls.email.touched && formGroup.controls.email.hasError('email')) {
+            <p class="field-error">{{ i18n.emailInvalidError }}</p>
+        }
+        @if (formGroup.controls.email.touched && formGroup.controls.email.hasError('emailAlreadyInUse')) {
+            <p class="field-error">{{ i18n.emailAlreadyInUseError }}</p>
+        }
+        @if (formGroup.controls.email.hasError('validation')) {
+            <p class="field-error">{{ formGroup.controls.email.getError('validation') }}</p>
+        }
+        @if (formGroup.controls.email.touched && formGroup.controls.email.hasError('unknownError')) {
+            <p class="field-error">{{ i18n.unknownError }}</p>
+        }
+
+        <div class="toggle-row">
+            <label for="change-password">{{ i18n.changePasswordLabel }}</label>
+            <app-toggle-switch
+                inputId="change-password"
+                [checked]="isCheckedChangePassword"
+                (checkedChange)="toggleChangePassword()"/>
+        </div>
+
+        <div class="password-reveal" [class.open]="isCheckedChangePassword">
+            <div class="password-reveal-inner">
+                <div class="field">
+                    <input id="password" type="password" formControlName="password" placeholder=" "/>
+                    <label for="password">{{ i18n.newPasswordLabel }}</label>
+                </div>
+                @if (formGroup.controls.password.touched && formGroup.controls.password.hasError('minlength')) {
+                    <p class="field-error">{{ i18n.passwordMinLengthError }}</p>
+                }
+                @if (formGroup.controls.password.hasError('validation')) {
+                    <p class="field-error">{{ formGroup.controls.password.getError('validation') }}</p>
+                }
+
+                <div class="field">
+                    <input id="confirmPassword" type="password" formControlName="confirmPassword" placeholder=" "/>
+                    <label for="confirmPassword">{{ i18n.confirmPasswordLabel }}</label>
+                </div>
+                @if (formGroup.controls.confirmPassword.touched && formGroup.controls.confirmPassword.hasError('minlength')) {
+                    <p class="field-error">{{ i18n.passwordMinLengthError }}</p>
+                }
+                @if (formGroup.controls.confirmPassword.touched && formGroup.controls.password.value !== formGroup.controls.confirmPassword.value) {
+                    <p class="field-error">{{ i18n.passwordMismatchError }}</p>
+                }
+            </div>
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-primary btn-block"
+            [disabled]="
+          (
+            isCheckedChangePassword &&
+            (
+              formGroup.invalid ||
+              formGroup.controls.password.value !== formGroup.controls.confirmPassword.value
+            )
+          ) ||
+          (
+            !isCheckedChangePassword &&
+            currentEmail() === formGroup.controls.email.value
+          )"
+            (click)="updateUser()">
+            {{ i18n.submit }}
+        </button>
+    </form>
+</div>

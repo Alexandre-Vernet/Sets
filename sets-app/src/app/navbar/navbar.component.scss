@@ -1,0 +1,106 @@
+.bottom-nav {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: var(--bottom-nav-offset);
+    max-width: 480px;
+    margin: 0 auto;
+    height: var(--bottom-nav-height);
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-lg);
+    background: var(--surface-glass);
+    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-elevated);
+    -webkit-tap-highlight-color: transparent;
+    z-index: 9999;
+}
+
+.nav-pill {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: calc((100% - 16px) / 5);
+    height: calc(100% - 16px);
+    border-radius: calc(var(--radius-lg) - 8px);
+    background: color-mix(in srgb, var(--p-primary-color) 16%, transparent);
+    transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+    z-index: 0;
+}
+
+.nav-item {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--p-text-muted-color);
+    text-decoration: none;
+}
+
+.nav-item svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.nav-item small {
+    max-width: 90%;
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-item.active {
+    color: var(--p-primary-color);
+}
+
+.nav-item.active svg {
+    transform: translateY(-2px);
+}
+
+.nav-item:active svg {
+    transform: scale(.82);
+}
+
+.nav-item-main {
+    margin-top: -24px;
+}
+
+.nav-main-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--p-primary-400), var(--p-primary-600));
+    color: #ffffff;
+    box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--p-primary-color) 70%, transparent),
+    0 0 0 6px var(--card-background);
+    margin-bottom: 4px;
+    transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.nav-item-main:active .nav-main-circle {
+    transform: scale(.88);
+}
+
+.nav-item-main small {
+    color: var(--p-text-muted-color);
+}
+
+.nav-item-main.active small {
+    color: var(--p-primary-color);
+}

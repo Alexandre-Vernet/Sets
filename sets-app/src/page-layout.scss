@@ -1,0 +1,61 @@
+/* Shared by every routed page (see each page's :host media query that used to
+   duplicate this): above phone/tablet width the column is capped and centered,
+   and - from a true desktop width upward - it's additionally presented as a
+   floating panel sitting on top of the ambient desktop background (see
+   global.scss). Without this second step, centering a mobile-first page on a
+   wide screen just reads as "the mobile app, stretched, in the middle of a
+   flat background" instead of a layout actually designed for desktop.
+
+   $panel: set to false for a page that already renders inside its own
+   full-bleed card/overlay (e.g. ViewExerciseComponent, nested inside the
+   library's fixed overlay) - it only needs centering, a second floating panel
+   around it would just nest one card inside another.
+
+   $surface/$blur-panel: a page whose content already leans on
+   --surface-glass internally (e.g. WorkoutSessionComponent's hero card) uses
+   a solid --card-background panel instead, so it doesn't stack two blurred
+   glass layers on top of each other. */
+@mixin desktop-page($max-width: 640px, $panel: true, $surface: var(--surface-glass), $blur-panel: true) {
+    @media (min-width: 768px) {
+        :host {
+            display: block;
+            max-width: $max-width;
+            margin-inline: auto;
+        }
+    }
+
+    @if $panel {
+        @media (min-width: 1024px) {
+            :host {
+                position: relative;
+                isolation: isolate;
+                margin-block: 32px;
+                padding: 36px 40px;
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-elevated);
+
+                /* The blur/background live on a ::before rather than directly on :host:
+                   backdrop-filter on an element makes it a containing block for its own
+                   position: fixed descendants (same rule as transform/filter/perspective).
+                   Put on :host, that silently breaks every fixed-position overlay this
+                   page renders (the calendar day sheet, app-confirm-dialog, the library's
+                   exercise overlay...) - they'd size/center against this panel's box,
+                   which changes height with its content, instead of the viewport. A ::before
+                   has no descendants of its own, so it gets the glass effect without
+                   trapping anything. */
+                &::before {
+                    content: "";
+                    position: absolute;
+                    inset: 0;
+                    z-index: -1;
+                    border-radius: inherit;
+                    background: $surface;
+
+                    @if $blur-panel {
+                        backdrop-filter: blur(24px);
+                    }
+                }
+            }
+        }
+    }
+}

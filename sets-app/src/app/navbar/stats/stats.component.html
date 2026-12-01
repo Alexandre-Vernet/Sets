@@ -1,0 +1,70 @@
+<div class="stats">
+    @if (!userExercisesCountTotalWorkout()) {
+        <div class="stats-summary">
+            <span class="stat-tile skeleton-fill"></span>
+            <span class="stat-tile skeleton-fill"></span>
+        </div>
+        <div class="stats-list">
+            @for (skeleton of [0, 1, 2, 3, 4, 5]; track skeleton) {
+                <span class="skeleton-row skeleton-fill"></span>
+            }
+        </div>
+    } @else {
+        <h1>{{ i18n.title }}</h1>
+
+        <div class="stats-summary">
+            <div class="stat-tile">
+                <span class="stat-tile-icon">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M3 9h18M8 3v4M16 3v4"/>
+                    </svg>
+                </span>
+                <strong>{{ userExercisesCountTotalWorkout()!.countTotalDaysWorkout }}</strong>
+                <span>{{ i18n.workoutSessionsLabel(userExercisesCountTotalWorkout()!.countTotalDaysWorkout) }}</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-tile-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 9v6M20 9v6M7 7v10M17 7v10M7 12h10"/>
+                    </svg>
+                </span>
+                <strong>{{ userExercisesCountTotalWorkout()!.exercises.length }}</strong>
+                <span>{{ i18n.trackedExercisesLabel(userExercisesCountTotalWorkout()!.exercises.length) }}</span>
+            </div>
+        </div>
+
+        @if (userExercisesCountTotalWorkout()!.exercises.length === 0) {
+            <div class="stats-empty">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 20V10M12 20V4M20 20v-7"/>
+                </svg>
+                <p>{{ i18n.noStatsLine1 }}<br/>{{ i18n.noStatsLine2 }}</p>
+                <a routerLink="/workout" class="btn btn-primary">{{ i18n.startWorkout }}</a>
+            </div>
+        } @else {
+            <h2>{{ i18n.statsByExercise }}</h2>
+
+            <div class="stats-groups">
+                @for (group of groupedExercises(); track group.label) {
+                    <section class="stats-group">
+                        <div class="stats-group-head">
+                            <span class="stats-group-dot" [style.background-color]="group.color"></span>
+                            <h3>{{ group.label }}</h3>
+                            <span class="stats-group-count">{{ group.exercises.length }}</span>
+                        </div>
+
+                        @for (exercise of group.exercises; track exercise.id) {
+                            <a class="stats-row" [routerLink]="['/', 'stats', 'graphs', exercise.id]">
+                                <span>{{ exercise.name }}</span>
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M9 18l6-6-6-6"/>
+                                </svg>
+                            </a>
+                        }
+                    </section>
+                }
+            </div>
+        }
+    }
+</div>

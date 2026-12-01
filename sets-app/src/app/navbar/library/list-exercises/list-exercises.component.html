@@ -1,0 +1,68 @@
+<div class="library">
+    <div class="library-header">
+        <h1>{{ i18n.title }}</h1>
+        <span class="library-count">{{ filterExercises().length }} {{ i18n.exerciseWord }}{{ filterExercises() | plural }}</span>
+    </div>
+
+    @if (loading()) {
+        <div class="skeleton-grid">
+            @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
+                <div class="skeleton-card skeleton-fill"></div>
+            }
+        </div>
+    } @else {
+        <div class="search-exercise">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" [formControl]="searchExercise" [placeholder]="i18n.searchPlaceholder"/>
+        </div>
+
+        <div class="chips-container">
+            <ul>
+                @for (muscleGroup of muscleGroupEnum; track muscleGroup) {
+                    <li [class.active]="selectedMuscleGroup() === muscleGroup.id"
+                        (click)="filterExercise(muscleGroup.id)">
+                        {{ muscleGroup.label | firstLetterUppercase }}
+                    </li>
+                }
+            </ul>
+        </div>
+
+        @if (isBrowsing) {
+            <div class="lib-browse">
+                @for (group of groupedExercises; track group.label) {
+                    <section class="lib-section">
+                        <div class="lib-section-head">
+                            <h2><span class="lib-section-dot" [style.background]="group.color"></span>{{ group.label }}</h2>
+                            <span class="lib-section-count">{{ group.exercises.length }}</span>
+                        </div>
+                        <div class="lib-carousel">
+                            @for (exercise of group.exercises; track exercise.id) {
+                                <a class="exercise-card" [routerLink]="['/', 'library', 'exercise', exercise.id]"
+                                   [style.background]="cardGradient(exercise)">
+                                    <img [src]="'/assets/images/' + exercise.id + '.gif'" [alt]="exercise.name"/>
+                                    <span class="exercise-card-tag">{{ groupLabel(exercise) }}</span>
+                                    <span class="exercise-card-name">{{ exercise.name }}</span>
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+        } @else {
+            <div class="exercise-grid">
+                @for (exercise of filterExercises(); track exercise.id) {
+                    <a class="exercise-card" [routerLink]="['/', 'library', 'exercise', exercise.id]"
+                       [style.background]="cardGradient(exercise)">
+                        <img [src]="'/assets/images/' + exercise.id + '.gif'" [alt]="exercise.name"/>
+                        <span class="exercise-card-tag">{{ groupLabel(exercise) }}</span>
+                        <span class="exercise-card-name">{{ exercise.name }}</span>
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>
+
+<div class="exercise-overlay" [class.open]="detailOpen()">
+    <router-outlet (activate)="onDetailActivate()" (deactivate)="onDetailDeactivate()"></router-outlet>
+</div>

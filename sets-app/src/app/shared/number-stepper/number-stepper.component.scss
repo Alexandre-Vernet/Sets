@@ -1,0 +1,135 @@
+.number-stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--chips-background-color);
+    border-radius: var(--radius-md);
+    padding: 4px;
+
+    &.disabled {
+        opacity: .55;
+    }
+}
+
+.stepper-btn {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--card-background);
+    color: var(--p-primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: transform .15s cubic-bezier(.34, 1.56, .64, 1);
+    -webkit-tap-highlight-color: transparent;
+
+    &:active:not(:disabled) {
+        transform: scale(.88);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+.stepper-value {
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+
+    input {
+        width: 100%;
+        // In `ch`, not `px`: the cap must scale with the font size (incl. the
+        // user's OS text-size setting) or a value like "497,5" gets clipped
+        // to "497," on phones with a larger system font — the font grows but
+        // a fixed-px cap doesn't, so the text overflows the input and the
+        // browser silently truncates it instead of wrapping.
+        max-width: 6ch;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font: inherit;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: inherit;
+        outline: none;
+
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        &[type=number] {
+            -moz-appearance: textfield;
+        }
+    }
+}
+
+.stepper-suffix {
+    color: var(--p-text-muted-color);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.number-stepper.compact {
+    gap: 4px;
+    padding: 3px;
+
+    .stepper-btn {
+        width: 28px;
+        height: 28px;
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    .stepper-value input {
+        font-size: 1rem;
+        max-width: 6ch;
+    }
+
+    .stepper-suffix {
+        font-size: .72rem;
+    }
+}
+
+/* The compact variant sits in the exercises-table's two-field row (see
+   exercises-table.component.scss) — shrink a touch on the narrowest phones
+   so both fields plus their +/- buttons still fit side by side. */
+@media (max-width: 360px) {
+    .number-stepper.compact {
+        gap: 3px;
+        padding: 2px;
+
+        .stepper-btn {
+            width: 25px;
+            height: 25px;
+        }
+
+        .stepper-value input {
+            font-size: .9rem;
+            max-width: 6ch;
+        }
+    }
+}

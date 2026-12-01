@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
@@ -23,8 +24,11 @@ public class GymController {
     private GymService gymService;
 
     @GetMapping
-    List<Gym> findGym(@AuthenticationPrincipal UserEntity userEntity) {
-        return gymService.findGyms(userEntity);
+    List<Gym> findGym(
+        @AuthenticationPrincipal UserEntity userEntity,
+        @RequestParam(required = false, defaultValue = "false") boolean includeInactive
+    ) {
+        return includeInactive ? gymService.findAllGyms(userEntity) : gymService.findGyms(userEntity);
     }
 
     @PostMapping
@@ -37,8 +41,13 @@ public class GymController {
         return gymService.update(userEntity, gymId, gym);
     }
 
+    @PatchMapping("{gymId}/activate")
+    Gym activate(@AuthenticationPrincipal UserEntity userEntity, @PathVariable Long gymId) {
+        return gymService.activate(userEntity, gymId);
+    }
+
     @DeleteMapping("{gymId}")
-    void delete(@AuthenticationPrincipal UserEntity userEntity, @PathVariable Long gymId) {
-        gymService.delete(userEntity, gymId);
+    void deactivate(@AuthenticationPrincipal UserEntity userEntity, @PathVariable Long gymId) {
+        gymService.deactivate(userEntity, gymId);
     }
 }

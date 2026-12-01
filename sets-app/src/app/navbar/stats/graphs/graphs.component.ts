@@ -51,7 +51,9 @@ export class GraphsComponent implements OnDestroy {
 
     constructor() {
         effect(() => {
-            this.gymService.findAll().subscribe(gyms => this.gyms.set(gyms));
+            // Stats are about past sessions: a gym no longer trained at (deactivated) still
+            // belongs here, unlike in the "pick a gym for a new session" picker.
+            this.gymService.findAll(true).subscribe(gyms => this.gyms.set(gyms));
         });
 
         effect(() => {

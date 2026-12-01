@@ -65,6 +65,17 @@ class GymServiceTest {
     }
 
     @Test
+    void findAllGyms_shouldReturnActiveAndInactiveGymsOfTheUserOrderedById() {
+        GymEntity first = saveGym("Salle A", true, userEntity);
+        GymEntity second = saveGym("Salle fermée", false, userEntity);
+        saveGym("Salle d'un autre", true, otherUserEntity);
+
+        List<Gym> gyms = service.findAllGyms(userEntity);
+
+        assertEquals(List.of(first.getId(), second.getId()), gyms.stream().map(Gym::id).toList());
+    }
+
+    @Test
     void create_shouldCreateActiveGymForTheUser() {
         Gym created = service.create(userEntity, new Gym(null, "Basic Fit", null, null));
 
@@ -86,14 +97,25 @@ class GymServiceTest {
     }
 
     @Test
-    void create_shouldReactivateDeletedGymWithSameName() {
-        GymEntity deletedGym = saveGym("Salle A", false, userEntity);
+    void create_shouldThrowDuplicateGymWhenAnActiveGymAlreadyHasThisName() {
+        saveGym("Salle A", true, userEntity);
 
-        Gym created = service.create(userEntity, new Gym(null, "Salle A", null, null));
+        ApiException exception = assertThrows(ApiException.class,
+            () -> service.create(userEntity, new Gym(null, "Salle A", null, null)));
 
-        assertEquals(deletedGym.getId(), created.id());
-        assertTrue(gymRepository.findById(deletedGym.getId()).orElseThrow().getActive());
-        assertEquals(1, gymRepository.findAll().stream().filter(g -> g.getName().equals("Salle A")).count());
+        assertEquals(ErrorCodeEnum.DUPLICATE_GYM, exception.getErrorCode());
+        assertEquals(HttpStatus.CONFLICT, exception.getHttpStatus());
+    }
+
+    @Test
+    void create_shouldThrowDuplicateGymWhenAnInactiveGymAlreadyHasThisNameInsteadOfReactivatingIt() {
+        GymEntity deactivatedGym = saveGym("Salle A", false, userEntity);
+
+        ApiException exception = assertThrows(ApiException.class,
+            () -> service.create(userEntity, new Gym(null, "Salle A", null, null)));
+
+        assertEquals(ErrorCodeEnum.DUPLICATE_GYM, exception.getErrorCode());
+        assertFalse(gymRepository.findById(deactivatedGym.getId()).orElseThrow().getActive());
     }
 
     @Test
@@ -115,27 +137,50 @@ class GymServiceTest {
     }
 
     @Test
-    void delete_shouldSoftDeleteGym() {
+    void deactivate_shouldSoftDeleteGym() {
         GymEntity gymEntity = saveGym("Salle A", true, userEntity);
 
-        service.delete(userEntity, gymEntity.getId());
+        service.deactivate(userEntity, gymEntity.getId());
 
-        GymEntity deletedGym = gymRepository.findById(gymEntity.getId()).orElseThrow();
-        assertFalse(deletedGym.getActive());
+        GymEntity deactivatedGym = gymRepository.findById(gymEntity.getId()).orElseThrow();
+        assertFalse(deactivatedGym.getActive());
         assertTrue(service.findGyms(userEntity).isEmpty());
     }
 
     @Test
-    void delete_shouldRefuseGymOfAnotherUser() {
+    void deactivate_shouldRefuseGymOfAnotherUser() {
         GymEntity otherUserGym = saveGym("Salle d'un autre", true, otherUserEntity);
 
-        assertGymNotFound(() -> service.delete(userEntity, otherUserGym.getId()));
+        assertGymNotFound(() -> service.deactivate(userEntity, otherUserGym.getId()));
         assertTrue(gymRepository.findById(otherUserGym.getId()).orElseThrow().getActive());
     }
 
     @Test
-    void delete_shouldThrowWhenGymDoesNotExist() {
-        assertGymNotFound(() -> service.delete(userEntity, 999_999L));
+    void deactivate_shouldThrowWhenGymDoesNotExist() {
+        assertGymNotFound(() -> service.deactivate(userEntity, 999_999L));
+    }
+
+    @Test
+    void activate_shouldReactivateGym() {
+        GymEntity gymEntity = saveGym("Salle A", false, userEntity);
+
+        Gym activated = service.activate(userEntity, gymEntity.getId());
+
+        assertTrue(activated.active());
+        assertTrue(gymRepository.findById(gymEntity.getId()).orElseThrow().getActive());
+    }
+
+    @Test
+    void activate_shouldRefuseGymOfAnotherUser() {
+        GymEntity otherUserGym = saveGym("Salle d'un autre", false, otherUserEntity);
+
+        assertGymNotFound(() -> service.activate(userEntity, otherUserGym.getId()));
+        assertFalse(gymRepository.findById(otherUserGym.getId()).orElseThrow().getActive());
+    }
+
+    @Test
+    void activate_shouldThrowWhenGymDoesNotExist() {
+        assertGymNotFound(() -> service.activate(userEntity, 999_999L));
     }
 
     private GymEntity saveGym(String name, boolean active, UserEntity owner) {

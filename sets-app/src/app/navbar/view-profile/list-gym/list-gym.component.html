@@ -24,16 +24,22 @@
 } @else {
     <div class="gym-list">
         @for (gym of gyms(); track gym.id; let i = $index) {
-            <div class="gym-card" [class.removing]="removingGymId() === gym.id" [style.animation-delay.ms]="i * 40">
+            <div class="gym-card" [class.inactive]="!gym.active" [style.animation-delay.ms]="i * 40">
                 <span class="gym-card-dot"></span>
-                <span class="gym-card-name">{{ gym.name }}</span>
+                <div class="gym-card-info">
+                    <span class="gym-card-name">{{ gym.name }}</span>
+                    @if (!gym.active) {
+                        <span class="gym-card-badge">{{ i18n.inactiveBadge }}</span>
+                    }
+                </div>
                 <div class="gym-card-actions">
                     <button type="button" class="icon-btn" [attr.aria-label]="i18n.renameAriaLabel" (click)="openRenameForm(gym)">
                         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                     </button>
-                    <button type="button" class="icon-btn danger" [attr.aria-label]="i18n.deleteAriaLabel" (click)="openDeleteConfirm(gym)">
-                        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-                    </button>
+                    <app-toggle-switch
+                        [attr.aria-label]="gym.active ? i18n.deactivateAriaLabel : i18n.activateAriaLabel"
+                        [checked]="isGymActiveDisplay(gym)"
+                        (checkedChange)="onToggleActive(gym, $event)"/>
                 </div>
             </div>
         }
@@ -77,11 +83,10 @@
 }
 
 <app-confirm-dialog
-    [open]="!!pendingDeletion()"
-    [title]="i18n.deleteConfirmTitle"
-    [message]="deleteConfirmMessage()"
-    [confirmLabel]="i18n.deleteConfirmLabel"
-    [cancelLabel]="i18n.deleteCancelLabel"
-    [danger]="true"
-    (confirmed)="confirmDelete()"
-    (cancelled)="cancelDelete()"/>
+    [open]="!!pendingDeactivation()"
+    [title]="i18n.deactivateConfirmTitle"
+    [message]="deactivateConfirmMessage()"
+    [confirmLabel]="i18n.deactivateConfirmLabel"
+    [cancelLabel]="i18n.deactivateCancelLabel"
+    (confirmed)="confirmDeactivate()"
+    (cancelled)="cancelDeactivate()"/>

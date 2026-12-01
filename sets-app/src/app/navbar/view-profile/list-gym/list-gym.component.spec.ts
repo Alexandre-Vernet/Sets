@@ -14,9 +14,14 @@ describe('ListGymComponent', () => {
 
     const user = { id: 1, email: 'a@b.com' };
     const gyms: Gym[] = [
-        { id: 1, name: 'Basic Fit', user },
-        { id: 2, name: 'Fitness Park', user }
+        { id: 1, name: 'Basic Fit', active: true, user },
+        { id: 2, name: 'Salle fermée', active: false, user }
     ];
+
+    function flushInitialLoad(gymsToReturn: Gym[] = gyms) {
+        fixture.detectChanges();
+        httpMock.expectOne(r => r.url === gymService.gymUrl).flush(gymsToReturn);
+    }
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -35,21 +40,21 @@ describe('ListGymComponent', () => {
     });
 
     describe('initial load', () => {
-        it('shows the loading skeleton until the gyms arrive, then shows the list', () => {
+        it('shows the loading skeleton until the gyms arrive, then shows the list including inactive gyms', () => {
             fixture.detectChanges();
 
             expect(component['loading']()).toBe(true);
 
-            httpMock.expectOne(gymService.gymUrl).flush(gyms);
+            const req = httpMock.expectOne(r => r.url === gymService.gymUrl);
+            expect(req.request.params.get('includeInactive')).toBe('true');
+            req.flush(gyms);
 
             expect(component['loading']()).toBe(false);
             expect(component['gyms']()).toEqual(gyms);
         });
 
         it('keeps an empty list when there is no gym', () => {
-            fixture.detectChanges();
-
-            httpMock.expectOne(gymService.gymUrl).flush([]);
+            flushInitialLoad([]);
 
             expect(component['loading']()).toBe(false);
             expect(component['gyms']()).toEqual([]);
@@ -59,7 +64,8 @@ describe('ListGymComponent', () => {
             fixture.detectChanges();
             const alertService = TestBed.inject(AlertService);
 
-            httpMock.expectOne(gymService.gymUrl).flush('error', { status: 500, statusText: 'Server error' });
+            httpMock.expectOne(r => r.url === gymService.gymUrl)
+                .flush('error', { status: 500, statusText: 'Server error' });
 
             expect(component['loading']()).toBe(false);
             expect(alertService.alert()?.severity).toBe('error');
@@ -68,8 +74,7 @@ describe('ListGymComponent', () => {
 
     describe('add', () => {
         beforeEach(() => {
-            fixture.detectChanges();
-            httpMock.expectOne(gymService.gymUrl).flush(gyms);
+            flushInitialLoad();
         });
 
         it('openAddForm() opens the form with an empty name', () => {
@@ -92,9 +97,9 @@ describe('ListGymComponent', () => {
             const req = httpMock.expectOne(gymService.gymUrl);
             expect(req.request.method).toBe('POST');
             expect(req.request.body).toEqual({ name: 'New gym' });
-            req.flush({ id: 3, name: 'New gym', user });
+            req.flush({ id: 3, name: 'New gym', active: true, user });
 
-            expect(component['gyms']()).toEqual([...gyms, { id: 3, name: 'New gym', user }]);
+            expect(component['gyms']()).toEqual([...gyms, { id: 3, name: 'New gym', active: true, user }]);
             expect(component['formOpen']()).toBe(false);
             expect(alertService.alert()?.severity).toBe('success');
         });
@@ -127,8 +132,7 @@ describe('ListGymComponent', () => {
 
     describe('rename', () => {
         beforeEach(() => {
-            fixture.detectChanges();
-            httpMock.expectOne(gymService.gymUrl).flush(gyms);
+            flushInitialLoad();
         });
 
         it('openRenameForm() opens the form pre-filled with the gym name', () => {
@@ -149,9 +153,9 @@ describe('ListGymComponent', () => {
             const req = httpMock.expectOne(`${ gymService.gymUrl }/1`);
             expect(req.request.method).toBe('PATCH');
             expect(req.request.body).toEqual({ name: 'Renamed gym' });
-            req.flush({ id: 1, name: 'Renamed gym', user });
+            req.flush({ id: 1, name: 'Renamed gym', active: true, user });
 
-            expect(component['gyms']()).toEqual([{ id: 1, name: 'Renamed gym', user }, gyms[1]]);
+            expect(component['gyms']()).toEqual([{ id: 1, name: 'Renamed gym', active: true, user }, gyms[1]]);
             expect(component['formOpen']()).toBe(false);
             expect(alertService.alert()?.severity).toBe('success');
         });
@@ -173,60 +177,112 @@ describe('ListGymComponent', () => {
         });
     });
 
-    describe('delete', () => {
+    describe('deactivate', () => {
         beforeEach(() => {
-            vi.useFakeTimers();
-            fixture.detectChanges();
-            httpMock.expectOne(gymService.gymUrl).flush(gyms);
+            flushInitialLoad();
         });
 
-        afterEach(() => {
-            vi.useRealTimers();
-        });
+        it('onToggleActive(gym, false) sets the pending deactivation without calling the API', () => {
+            component['onToggleActive'](gyms[0], false);
 
-        it('openDeleteConfirm() sets the pending deletion without calling the API', () => {
-            component['openDeleteConfirm'](gyms[0]);
-
-            expect(component['pendingDeletion']()).toEqual(gyms[0]);
+            expect(component['pendingDeactivation']()).toEqual(gyms[0]);
             httpMock.expectNone(`${ gymService.gymUrl }/1`);
         });
 
-        it('cancelDelete() clears the pending deletion without calling the API', () => {
-            component['openDeleteConfirm'](gyms[0]);
+        it('cancelDeactivate() clears the pending deactivation without calling the API', () => {
+            component['onToggleActive'](gyms[0], false);
 
-            component['cancelDelete']();
+            component['cancelDeactivate']();
 
-            expect(component['pendingDeletion']()).toBeNull();
+            expect(component['pendingDeactivation']()).toBeNull();
             httpMock.expectNone(`${ gymService.gymUrl }/1`);
         });
 
-        it('confirmDelete() deletes the gym and removes it from the list', () => {
+        it('isGymActiveDisplay() reflects the toggle back to active once the dialog is cancelled', () => {
+            expect(component['isGymActiveDisplay'](gyms[0])).toBe(true);
+
+            component['onToggleActive'](gyms[0], false);
+            expect(component['isGymActiveDisplay'](gyms[0])).toBe(false);
+
+            component['cancelDeactivate']();
+            expect(component['isGymActiveDisplay'](gyms[0])).toBe(true);
+        });
+
+        it('isGymActiveDisplay() reflects the toggle back to active when the deactivation fails', () => {
+            component['onToggleActive'](gyms[0], false);
+            expect(component['isGymActiveDisplay'](gyms[0])).toBe(false);
+
+            component['confirmDeactivate']();
+            httpMock.expectOne(`${ gymService.gymUrl }/1`)
+                .flush('error', { status: 500, statusText: 'Server error' });
+
+            expect(component['isGymActiveDisplay'](gyms[0])).toBe(true);
+        });
+
+        it('confirmDeactivate() deactivates the gym but keeps it in the list, marked inactive', () => {
             const alertService = TestBed.inject(AlertService);
-            component['openDeleteConfirm'](gyms[0]);
+            component['onToggleActive'](gyms[0], false);
 
-            component['confirmDelete']();
+            component['confirmDeactivate']();
 
-            expect(component['pendingDeletion']()).toBeNull();
-            httpMock.expectOne(`${ gymService.gymUrl }/1`).flush(null);
+            expect(component['pendingDeactivation']()).toBeNull();
+            const req = httpMock.expectOne(`${ gymService.gymUrl }/1`);
+            expect(req.request.method).toBe('DELETE');
+            req.flush(null);
 
-            // The card animates out before actually leaving the signal.
-            expect(component['removingGymId']()).toBe(1);
-            expect(component['gyms']()).toEqual(gyms);
+            expect(component['gyms']()).toEqual([{ ...gyms[0], active: false }, gyms[1]]);
             expect(alertService.alert()?.severity).toBe('success');
-
-            vi.advanceTimersByTime(300);
-
-            expect(component['gyms']()).toEqual([gyms[1]]);
-            expect(component['removingGymId']()).toBeNull();
         });
 
-        it('shows an error alert and keeps the gym in the list when the deletion fails', () => {
+        it('shows an error alert and keeps the gym active when the deactivation fails', () => {
             const alertService = TestBed.inject(AlertService);
-            component['openDeleteConfirm'](gyms[0]);
+            component['onToggleActive'](gyms[0], false);
 
-            component['confirmDelete']();
+            component['confirmDeactivate']();
 
             httpMock.expectOne(`${ gymService.gymUrl }/1`)
+                .flush('error', { status: 500, statusText: 'Server error' });
+
+            expect(alertService.alert()?.severity).toBe('error');
+            expect(component['gyms']()).toEqual(gyms);
+        });
+    });
+
+    describe('reactivate', () => {
+        beforeEach(() => {
+            flushInitialLoad();
+        });
+
+        it('onToggleActive(gym, true) reactivates the gym right away without a confirmation', () => {
+            const alertService = TestBed.inject(AlertService);
+            component['onToggleActive'](gyms[1], true);
+
+            const req = httpMock.expectOne(`${ gymService.gymUrl }/2/activate`);
+            expect(req.request.method).toBe('PATCH');
+            req.flush({ ...gyms[1], active: true });
+
+            expect(component['pendingDeactivation']()).toBeNull();
+            expect(component['gyms']()).toEqual([gyms[0], { ...gyms[1], active: true }]);
+            expect(alertService.alert()?.severity).toBe('success');
+        });
+
+        it('isGymActiveDisplay() reflects the toggle back to inactive when the reactivation fails', () => {
+            expect(component['isGymActiveDisplay'](gyms[1])).toBe(false);
+
+            component['onToggleActive'](gyms[1], true);
+            expect(component['isGymActiveDisplay'](gyms[1])).toBe(true);
+
+            httpMock.expectOne(`${ gymService.gymUrl }/2/activate`)
+                .flush('error', { status: 500, statusText: 'Server error' });
+
+            expect(component['isGymActiveDisplay'](gyms[1])).toBe(false);
+        });
+
+        it('shows an error alert and keeps the gym inactive when the reactivation fails', () => {
+            const alertService = TestBed.inject(AlertService);
+            component['onToggleActive'](gyms[1], true);
+
+            httpMock.expectOne(`${ gymService.gymUrl }/2/activate`)
                 .flush('error', { status: 500, statusText: 'Server error' });
 
             expect(alertService.alert()?.severity).toBe('error');

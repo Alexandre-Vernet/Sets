@@ -11,13 +11,6 @@
     }
 }
 
-@keyframes gym-card-out {
-    to {
-        opacity: 0;
-        transform: scale(.9);
-    }
-}
-
 /* Routed page: center the column above phone/tablet width and float it as a
    panel from desktop width. */
 @include layout.desktop-page(640px);
@@ -58,11 +51,6 @@
         transform: scale(.88);
     }
 
-    &.danger {
-        color: #ff5c7a;
-        background: rgba(255, 92, 122, .12);
-    }
-
     svg {
         width: 16px;
         height: 16px;
@@ -92,9 +80,8 @@
     box-shadow: var(--card-shadow);
     animation: gym-card-in .35s cubic-bezier(.22, 1, .36, 1) both;
 
-    &.removing {
-        animation: gym-card-out .22s ease forwards;
-        pointer-events: none;
+    &.inactive {
+        opacity: .65;
     }
 }
 
@@ -111,14 +98,30 @@
     background: linear-gradient(135deg, var(--p-primary-400), var(--p-primary-600));
 }
 
-.gym-card-name {
+.gym-card-info {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gym-card-name {
     font-weight: 700;
     font-size: .98rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.gym-card-badge {
+    width: fit-content;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--p-text-muted-color);
+    background: var(--chips-background-color);
+    padding: 2px 8px;
+    border-radius: 9999px;
 }
 
 .gym-card-actions {

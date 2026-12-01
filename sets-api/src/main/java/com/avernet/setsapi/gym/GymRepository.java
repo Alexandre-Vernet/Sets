@@ -10,6 +10,8 @@ public interface GymRepository extends JpaRepository<GymEntity, Long> {
 
     List<GymEntity> findByUserAndActiveTrueOrderByIdAsc(UserEntity user);
 
+    List<GymEntity> findByUserOrderByIdAsc(UserEntity user);
+
 
     Optional<GymEntity> findByIdAndUser(Long id, UserEntity userEntity);
 

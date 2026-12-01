@@ -21,7 +21,7 @@ describe('GymService', () => {
         httpMock.verify();
     });
 
-    it('findAll() GETs the gym list', () => {
+    it('findAll() GETs the gym list without the includeInactive param by default', () => {
         const gyms: Gym[] = [{ id: 1, name: 'Basic Fit', user: { id: 1, email: 'a@b.com' } }];
         let result: Gym[] | undefined;
 
@@ -29,6 +29,20 @@ describe('GymService', () => {
 
         const req = httpMock.expectOne(service.gymUrl);
         expect(req.request.method).toBe('GET');
+        req.flush(gyms);
+
+        expect(result).toEqual(gyms);
+    });
+
+    it('findAll(true) GETs the gym list with includeInactive=true', () => {
+        const gyms: Gym[] = [{ id: 1, name: 'Salle fermée', active: false, user: { id: 1, email: 'a@b.com' } }];
+        let result: Gym[] | undefined;
+
+        service.findAll(true).subscribe(res => result = res);
+
+        const req = httpMock.expectOne(r => r.url === service.gymUrl);
+        expect(req.request.method).toBe('GET');
+        expect(req.request.params.get('includeInactive')).toBe('true');
         req.flush(gyms);
 
         expect(result).toEqual(gyms);
@@ -62,8 +76,21 @@ describe('GymService', () => {
         expect(result).toEqual(gym);
     });
 
-    it('delete() DELETEs the gym at /gym/{gymId}', () => {
-        service.delete(1).subscribe();
+    it('activate() PATCHes /gym/{gymId}/activate', () => {
+        const gym: Gym = { id: 1, name: 'Basic Fit', active: true, user: { id: 1, email: 'a@b.com' } };
+        let result: Gym | undefined;
+
+        service.activate(1).subscribe(res => result = res);
+
+        const req = httpMock.expectOne(`${ service.gymUrl }/1/activate`);
+        expect(req.request.method).toBe('PATCH');
+        req.flush(gym);
+
+        expect(result).toEqual(gym);
+    });
+
+    it('deactivate() DELETEs the gym at /gym/{gymId}', () => {
+        service.deactivate(1).subscribe();
 
         const req = httpMock.expectOne(`${ service.gymUrl }/1`);
         expect(req.request.method).toBe('DELETE');

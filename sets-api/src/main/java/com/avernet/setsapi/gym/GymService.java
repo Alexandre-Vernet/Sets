@@ -26,12 +26,16 @@ public class GymService {
         return gymRepository.findByUserAndActiveTrueOrderByIdAsc(userEntity).stream().map(gymMapper::toDto).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<Gym> findAllGyms(UserEntity userEntity) {
+        return gymRepository.findByUserOrderByIdAsc(userEntity).stream().map(gymMapper::toDto).toList();
+    }
+
     @Transactional
     public Gym create(UserEntity userEntity, Gym gym) {
         Optional<GymEntity> gymEntityExist = gymRepository.findByNameAndUser(gym.name(), userEntity);
         if (gymEntityExist.isPresent()) {
-            gymEntityExist.get().setActive(true);
-            return gymMapper.toDto(gymEntityExist.get());
+            throw new ApiException(ErrorCodeEnum.DUPLICATE_GYM, "Ce nom de salle existe déjà", HttpStatus.CONFLICT);
         }
 
         GymEntity gymEntity = gymMapper.toEntity(gym);
@@ -56,10 +60,20 @@ public class GymService {
     // Soft delete on purpose: past workouts keep pointing to this gym (workout.gym_id is
     // NOT NULL), so the row must stay for the history and the per-gym stats to remain valid.
     @Transactional
-    public void delete(UserEntity userEntity, Long gymId) {
+    public void deactivate(UserEntity userEntity, Long gymId) {
         GymEntity gymEntity = gymRepository.findByIdAndUser(gymId, userEntity)
             .orElseThrow(() -> new ApiException(ErrorCodeEnum.GYM_NOT_FOUND, "Cette salle n'existe pas", HttpStatus.NOT_FOUND));
 
         gymEntity.setActive(false);
+    }
+
+    @Transactional
+    public Gym activate(UserEntity userEntity, Long gymId) {
+        GymEntity gymEntity = gymRepository.findByIdAndUser(gymId, userEntity)
+            .orElseThrow(() -> new ApiException(ErrorCodeEnum.GYM_NOT_FOUND, "Cette salle n'existe pas", HttpStatus.NOT_FOUND));
+
+        gymEntity.setActive(true);
+
+        return gymMapper.toDto(gymEntity);
     }
 }

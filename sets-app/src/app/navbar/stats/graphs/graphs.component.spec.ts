@@ -46,6 +46,22 @@ describe('GraphsComponent', () => {
         httpMock.verify();
     });
 
+    it('requests the gym list including inactive gyms', () => {
+        fixture.detectChanges();
+
+        const req = httpMock.expectOne(r => r.url === gymService.gymUrl);
+        expect(req.request.params.get('includeInactive')).toBe('true');
+        req.flush([]);
+
+        httpMock.expectOne(`${ historyService.historyUrl }/exercise-graph/5`).flush({
+            exercise: { id: 5, name: 'Squat' },
+            historyPoints: [],
+            totalWeight: 0,
+            maxWeight: 0,
+            totalReps: 0
+        });
+    });
+
     it('loads the exercise graph data on init', () => {
         const exerciseGraphs: ExerciseGraphs = {
             exercise: { id: 5, name: 'Squat' },

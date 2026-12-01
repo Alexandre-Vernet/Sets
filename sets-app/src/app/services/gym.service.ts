@@ -10,8 +10,10 @@ export class GymService {
     gymUrl = environment.gymUrl();
 
 
-    findAll() {
-        return this.http.get<Gym[]>(this.gymUrl);
+    findAll(includeInactive = false) {
+        return this.http.get<Gym[]>(this.gymUrl, {
+            params: includeInactive ? { includeInactive: true } : {}
+        });
     }
 
     create(name: string) {
@@ -22,7 +24,11 @@ export class GymService {
         return this.http.patch<Gym>(`${ this.gymUrl }/${ gymId }`, { name });
     }
 
-    delete(gymId: number) {
+    activate(gymId: number) {
+        return this.http.patch<Gym>(`${ this.gymUrl }/${ gymId }/activate`, {});
+    }
+
+    deactivate(gymId: number) {
         return this.http.delete<void>(`${ this.gymUrl }/${ gymId }`);
     }
 }

@@ -6,14 +6,14 @@ import { AlertService } from '../../../services/alert.service';
 import { CustomError } from '../../../../interfaces/CustomError';
 import { getErrorCode, getErrorMessage } from '../../../shared/utils/http-error';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { ToggleSwitchComponent } from '../../../shared/toggle-switch/toggle-switch.component';
 import { PluralPipe } from '../../../shared/pipes/plural.pipe';
 import { I18N } from '../../../shared/i18n/i18n';
 
 const NAME_MAX_LENGTH = 50;
-const DELETE_ANIMATION_MS = 220;
 
 @Component({
-    imports: [ReactiveFormsModule, ConfirmDialogComponent, PluralPipe],
+    imports: [ReactiveFormsModule, ConfirmDialogComponent, ToggleSwitchComponent, PluralPipe],
     selector: 'app-list-gym',
     styleUrl: './list-gym.component.scss',
     templateUrl: './list-gym.component.html',
@@ -35,13 +35,18 @@ export class ListGymComponent {
     protected readonly formTitle = computed(() => this.editingGym() ? this.i18n.renameTitle : this.i18n.addTitle);
     protected readonly submitLabel = computed(() => this.editingGym() ? this.i18n.saveLabel : this.i18n.addLabel);
 
-    protected readonly pendingDeletion = signal<Gym | null>(null);
-    protected readonly deleteConfirmMessage = computed(() => {
-        const gym = this.pendingDeletion();
-        return gym ? this.i18n.deleteConfirmMessage(gym.name!) : '';
+    protected readonly pendingDeactivation = signal<Gym | null>(null);
+    protected readonly deactivateConfirmMessage = computed(() => {
+        const gym = this.pendingDeactivation();
+        return gym ? this.i18n.deactivateConfirmMessage(gym.name!) : '';
     });
 
-    protected readonly removingGymId = signal<number | null>(null);
+    // ToggleSwitchComponent flips its own internal state optimistically on click, before this
+    // component has a chance to confirm it: without factoring these in, canceling the deactivate
+    // dialog (or a failed activate/deactivate call) leaves the switch visually stuck in the
+    // clicked-but-not-actually-applied position, because the "checked" input never changes value
+    // from Angular's point of view (gym.active itself never moved) and so is never re-pushed.
+    private readonly pendingActivationId = signal<number | null>(null);
 
     protected readonly formGroup = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)])
@@ -81,46 +86,78 @@ export class ListGymComponent {
         }
     }
 
-    protected openDeleteConfirm(gym: Gym) {
-        this.pendingDeletion.set(gym);
+    protected isGymActiveDisplay(gym: Gym): boolean {
+        if (this.pendingDeactivation()?.id === gym.id) {
+            return false;
+        }
+        if (this.pendingActivationId() === gym.id) {
+            return true;
+        }
+        return !!gym.active;
     }
 
-    protected cancelDelete() {
-        this.pendingDeletion.set(null);
+    protected onToggleActive(gym: Gym, nextActive: boolean) {
+        if (nextActive) {
+            this.reactivateGym(gym);
+        } else {
+            this.pendingDeactivation.set(gym);
+        }
     }
 
-    protected confirmDelete() {
-        const gym = this.pendingDeletion();
-        this.pendingDeletion.set(null);
+    protected cancelDeactivate() {
+        this.pendingDeactivation.set(null);
+    }
+
+    protected confirmDeactivate() {
+        const gym = this.pendingDeactivation();
+        this.pendingDeactivation.set(null);
         if (!gym) {
             return;
         }
 
-        this.gymService.delete(gym.id)
+        this.gymService.deactivate(gym.id)
             .subscribe({
                 next: () => {
-                    this.removingGymId.set(gym.id);
-                    setTimeout(() => {
-                        this.gyms.update(gyms => gyms.filter(g => g.id !== gym.id));
-                        this.removingGymId.set(null);
-                    }, DELETE_ANIMATION_MS);
-
+                    this.gyms.update(gyms => gyms.map(g => g.id === gym.id ? { ...g, active: false } : g));
                     this.alertService.show({
                         severity: 'success',
-                        message: this.i18n.deleteSuccess
+                        message: this.i18n.deactivateSuccess
                     });
                 },
                 error: (err: CustomError) => {
                     this.alertService.show({
                         severity: 'error',
-                        message: getErrorMessage(err, this.i18n.deleteError)
+                        message: getErrorMessage(err, this.i18n.deactivateError)
+                    });
+                }
+            });
+    }
+
+    private reactivateGym(gym: Gym) {
+        this.pendingActivationId.set(gym.id);
+
+        this.gymService.activate(gym.id)
+            .subscribe({
+                next: (updatedGym) => {
+                    this.pendingActivationId.set(null);
+                    this.gyms.update(gyms => gyms.map(g => g.id === updatedGym.id ? updatedGym : g));
+                    this.alertService.show({
+                        severity: 'success',
+                        message: this.i18n.reactivateSuccess
+                    });
+                },
+                error: (err: CustomError) => {
+                    this.pendingActivationId.set(null);
+                    this.alertService.show({
+                        severity: 'error',
+                        message: getErrorMessage(err, this.i18n.reactivateError)
                     });
                 }
             });
     }
 
     private loadGyms() {
-        this.gymService.findAll()
+        this.gymService.findAll(true)
             .subscribe({
                 next: (gyms) => {
                     this.gyms.set(gyms);

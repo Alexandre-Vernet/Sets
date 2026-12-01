@@ -10,6 +10,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 16px;
     margin: 4px 12px 16px;
 }
 
@@ -26,6 +27,18 @@
 .app-bar-title small {
     color: var(--p-text-muted-color);
     font-size: .8rem;
+}
+
+/* Month navigation stays swipe-only on mobile (see .swipe-area) - these
+   buttons only appear from desktop width, where there's no touch gesture. */
+.month-nav-btn {
+    display: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (min-width: 768px) {
+        display: flex;
+    }
 }
 
 .icon-btn {

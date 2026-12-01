@@ -1,8 +1,14 @@
 <header class="app-bar">
+    <button class="icon-btn month-nav-btn" (click)="previousMonth()" [attr.aria-label]="i18n.previousMonth">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
     <div class="app-bar-title">
         <strong>{{ monthLabel | firstLetterUppercase }}</strong>
         <small>{{ sessionCountLabel() }}</small>
     </div>
+    <button class="icon-btn month-nav-btn" (click)="nextMonth()" [attr.aria-label]="i18n.nextMonth">
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
 </header>
 
 @if (loading()) {

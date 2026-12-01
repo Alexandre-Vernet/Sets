@@ -9,6 +9,8 @@ export const calendarI18n = {
         thisWeek: 'Cette semaine',
         lastWeek: 'Semaine dernière',
         weekRange: (start: string, end: string) => `Semaine du ${ start } au ${ end }`,
+        previousMonth: 'Mois précédent',
+        nextMonth: 'Mois suivant',
         closeSheet: 'Fermer',
         deleteSession: 'Supprimer cette séance',
         deleteConfirmTitle: 'Attention',

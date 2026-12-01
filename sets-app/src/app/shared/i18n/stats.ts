@@ -1,3 +1,5 @@
+const TONNE_THRESHOLD_KG = 1_000;
+
 export const statsI18n = {
     stats: {
         title: 'Statistiques',
@@ -19,6 +21,14 @@ export const statsI18n = {
         },
         datasetLabel: 'Charge utilisée',
         formatWeight: (value: number | string) => `${ value } kg`,
+        formatTotalWeight: (value: number) => {
+            if (value <= TONNE_THRESHOLD_KG) {
+                return `${ value } kg`;
+            }
+
+            const tonnes = Math.round(value / 100) / 10;
+            return `${ `${ tonnes }`.replace('.', ',') } t`;
+        },
         totalWeight: 'Total soulevé',
         totalReps: 'Répétitions totales',
         maxWeight: 'Charge la plus lourde',

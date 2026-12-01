@@ -9,6 +9,7 @@ import { CustomError } from '../../../interfaces/CustomError';
 import { getErrorMessage } from '../../shared/utils/http-error';
 import { getMuscleGroupColor, getMuscleGroupLabel } from '../../shared/utils/muscle-group-color';
 import { I18N } from '../../shared/i18n/i18n';
+import { MuscleGroupEnum } from '../../../interfaces/MuscleGroupEnum';
 
 interface ExerciseGroup {
     readonly label: string;
@@ -46,7 +47,14 @@ export class StatsComponent {
         const exercisesByGroupName = new Map<string, Exercise[]>();
 
         for (const exercise of this.userExercisesCountTotalWorkout()!.exercises) {
-            const muscleGroupName = exercise.muscles?.[0]?.muscleGroup?.name ?? '';
+            const muscleGroup = exercise.muscles?.[0]?.muscleGroup;
+            // Cardio exercises (course à pied, marche...) have no numeric weight/reps
+            // progression to chart, so they're excluded from the stats list entirely.
+            if (muscleGroup?.id === MuscleGroupEnum.CARDIO) {
+                continue;
+            }
+
+            const muscleGroupName = muscleGroup?.name ?? '';
             const exercisesInGroup = exercisesByGroupName.get(muscleGroupName) ?? [];
             exercisesInGroup.push(exercise);
             exercisesByGroupName.set(muscleGroupName, exercisesInGroup);

@@ -1,0 +1,114 @@
+@use "../../../../../overlay";
+@use "../../../../../buttons";
+
+@keyframes sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.sheet-backdrop {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.sheet-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 80vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--card-background);
+    box-shadow: var(--shadow-elevated);
+    padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: sheet-in .25s cubic-bezier(.22, 1, .36, 1);
+}
+
+.sheet-handle {
+    flex-shrink: 0;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--chips-background-color);
+    margin: 0 auto;
+}
+
+.reorder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+}
+
+.reorder-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--chips-background-color);
+    touch-action: none;
+
+    &.dragging {
+        position: relative;
+        z-index: 1;
+        box-shadow: var(--shadow-elevated);
+        background: var(--card-background);
+    }
+}
+
+.reorder-index {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    font-weight: 800;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--p-primary-400), var(--p-primary-600));
+}
+
+.reorder-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    font-size: .92rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reorder-handle {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--p-text-muted-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+
+    svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+        stroke: none;
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}

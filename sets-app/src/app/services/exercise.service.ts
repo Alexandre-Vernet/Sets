@@ -54,4 +54,8 @@ export class ExerciseService {
     toggleExerciseWorkout(exercise: Exercise) {
         return this.http.post<Exercise>(`${ this.exerciseUrl }/user/toggle`, exercise);
     }
+
+    reorderExercises(muscleGroupId: number, exerciseIds: number[]) {
+        return this.http.put<Exercise[]>(`${ this.exerciseUrl }/user/order/${ muscleGroupId }`, exerciseIds);
+    }
 }

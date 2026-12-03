@@ -32,7 +32,15 @@ export const workoutI18n = {
         timerStartAriaLabel: 'Démarrer le chronomètre de repos',
         timerStopAriaLabel: 'Arrêter le chronomètre de repos',
         fetchExercisesErrorMessage: 'Impossible d\'afficher les exercices',
-        saveErrorMessage: 'Erreur lors de l\'enregistrement'
+        saveErrorMessage: 'Erreur lors de l\'enregistrement',
+        reorderAriaLabel: 'Réordonner les exercices'
+    },
+    reorderExercisesDialog: {
+        title: 'Réordonner les exercices',
+        subtitle: 'Maintenez une poignée puis faites glisser pour changer l\'ordre.',
+        doneLabel: 'Terminé',
+        dragHandleAriaLabel: 'Réordonner',
+        updateErrorMessage: 'Impossible de mettre à jour l\'ordre des exercices'
     },
     exercisesTable: {
         historyTitle: 'Séries du jour',

@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -71,5 +72,10 @@ public class ExerciseController {
     @GetMapping("user/added/{muscleGroupId}")
     List<Exercise> findAddedExercisesByMuscleGroupId(@AuthenticationPrincipal UserEntity userEntity, @PathVariable Long muscleGroupId) {
         return exerciseService.findAddedExercisesByMuscleGroupId(userEntity, muscleGroupId);
+    }
+
+    @PutMapping("user/order/{muscleGroupId}")
+    List<Exercise> reorderExercises(@AuthenticationPrincipal UserEntity userEntity, @PathVariable Long muscleGroupId, @RequestBody List<Long> exerciseIds) {
+        return exerciseService.reorderExercises(userEntity, muscleGroupId, exerciseIds);
     }
 }

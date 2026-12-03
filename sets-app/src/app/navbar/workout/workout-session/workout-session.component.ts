@@ -31,6 +31,7 @@ import { SwipeDirective } from '../../../shared/directives/swipe.directive';
 import { NumberStepperComponent } from '../../../shared/number-stepper/number-stepper.component';
 import { ToggleSwitchComponent } from '../../../shared/toggle-switch/toggle-switch.component';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { ReorderExercisesDialogComponent } from './reorder-exercises-dialog/reorder-exercises-dialog.component';
 import { I18N } from '../../../shared/i18n/i18n';
 
 @Component({
@@ -43,7 +44,8 @@ import { I18N } from '../../../shared/i18n/i18n';
         SwipeDirective,
         NumberStepperComponent,
         ToggleSwitchComponent,
-        ConfirmDialogComponent
+        ConfirmDialogComponent,
+        ReorderExercisesDialogComponent
     ],
     templateUrl: './workout-session.component.html',
     styleUrl: './workout-session.component.scss',
@@ -56,6 +58,7 @@ export class WorkoutSessionComponent {
     protected readonly DEFAULT_VALUE_REST_TIME = DEFAULT_VALUE_REST_TIME;
     protected readonly NO_EXERCISES_DIALOG = NO_EXERCISES_DIALOG;
     protected readonly confirmNoExercisesOpen = signal(false);
+    protected readonly reorderOpen = signal(false);
 
     muscleGroupId = input.required<number>();
     tab = input<number, string>(1, {
@@ -168,6 +171,19 @@ export class WorkoutSessionComponent {
     protected cancelAddExercises() {
         this.confirmNoExercisesOpen.set(false);
         this.redirectWorkoutHome();
+    }
+
+    protected onExercisesReordered(exercises: Exercise[]) {
+        this.exercises.set(exercises);
+
+        const newIndex = exercises.findIndex(exercise => exercise.id === this.currentExercise()?.id);
+        if (newIndex !== -1 && newIndex + 1 !== this.activeStep()) {
+            // activeStep/currentTab stay in sync with the "tab" query param (see the
+            // constructor's effect()): going through setTabUrl() rather than setting
+            // activeStep directly keeps switchPanel()'s currentTab guard accurate, so the
+            // rail chip at the exercise's new position is still clickable afterwards.
+            this.setTabUrl(newIndex + 1);
+        }
     }
 
     private findExercises() {

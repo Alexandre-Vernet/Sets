@@ -1,0 +1,50 @@
+@if (open()) {
+    <div class="overlay-backdrop sheet-backdrop" (click)="close()">
+        <div class="sheet-card" (click)="$event.stopPropagation()">
+            <div class="sheet-handle"></div>
+
+            <div class="overlay-header">
+                <h2>{{ i18n.title }}</h2>
+                <button type="button" class="overlay-close" [attr.aria-label]="i18n.doneLabel" (click)="close()">
+                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <p class="dialog-subtitle">{{ i18n.subtitle }}</p>
+
+            <div class="reorder-list">
+                @for (exercise of orderedExercises(); track exercise.id; let index = $index) {
+                    <div
+                        class="reorder-row"
+                        [class.dragging]="draggingIndex() === index"
+                        [style.transform]="rowTransform(index)"
+                        [style.transition]="draggingIndex() === index ? 'none' : null">
+                        <span class="reorder-index">{{ index + 1 }}</span>
+                        <span class="reorder-name">{{ exercise.name }}</span>
+                        <button
+                            type="button"
+                            class="reorder-handle"
+                            [attr.aria-label]="i18n.dragHandleAriaLabel"
+                            (pointerdown)="onPointerDown($event, index)"
+                            (pointermove)="onPointerMove($event)"
+                            (pointerup)="onPointerUp()"
+                            (pointercancel)="onPointerUp()">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="8" cy="6" r="1.5"/>
+                                <circle cx="8" cy="12" r="1.5"/>
+                                <circle cx="8" cy="18" r="1.5"/>
+                                <circle cx="16" cy="6" r="1.5"/>
+                                <circle cx="16" cy="12" r="1.5"/>
+                                <circle cx="16" cy="18" r="1.5"/>
+                            </svg>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" [class.loading]="saving()" (click)="close()">
+                {{ i18n.doneLabel }}
+            </button>
+        </div>
+    </div>
+}

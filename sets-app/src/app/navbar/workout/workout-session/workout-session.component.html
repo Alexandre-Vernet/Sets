@@ -17,22 +17,41 @@
             <span class="skeleton-fill skeleton-history"></span>
         </div>
     } @else {
-        <div
-            class="exercise-rail swipe-exclude"
-            [style.--progress.%]="exercises().length > 1 ? (activeStep() - 1) / (exercises().length - 1) * 100 : 100">
-            @for (exercise of exercises(); track exercise.id; let index = $index) {
+        <div class="rail-row swipe-exclude">
+            <div
+                class="exercise-rail"
+                [style.--progress.%]="exercises().length > 1 ? (activeStep() - 1) / (exercises().length - 1) * 100 : 100">
+                @for (exercise of exercises(); track exercise.id; let index = $index) {
+                    <button
+                        type="button"
+                        class="rail-chip"
+                        [class.active]="activeStep() === index + 1"
+                        [class.done]="index + 1 < activeStep()"
+                        (click)="switchPanel(exercise, index + 1)">
+                        @if (index + 1 < activeStep()) {
+                            <svg class="rail-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                        } @else {
+                            <span class="rail-index">{{ index + 1 }}</span>
+                        }
+                        <span class="rail-name">{{ exercise.name }}</span>
+                    </button>
+                }
+            </div>
+
+            @if (exercises().length > 1) {
                 <button
                     type="button"
-                    class="rail-chip"
-                    [class.active]="activeStep() === index + 1"
-                    [class.done]="index + 1 < activeStep()"
-                    (click)="switchPanel(exercise, index + 1)">
-                    @if (index + 1 < activeStep()) {
-                        <svg class="rail-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
-                    } @else {
-                        <span class="rail-index">{{ index + 1 }}</span>
-                    }
-                    <span class="rail-name">{{ exercise.name }}</span>
+                    class="rail-reorder-btn"
+                    [attr.aria-label]="i18n.reorderAriaLabel"
+                    (click)="reorderOpen.set(true)">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="8" cy="6" r="1.5"/>
+                        <circle cx="8" cy="12" r="1.5"/>
+                        <circle cx="8" cy="18" r="1.5"/>
+                        <circle cx="16" cy="6" r="1.5"/>
+                        <circle cx="16" cy="12" r="1.5"/>
+                        <circle cx="16" cy="18" r="1.5"/>
+                    </svg>
                 </button>
             }
         </div>
@@ -138,3 +157,10 @@
     [cancelLabel]="NO_EXERCISES_DIALOG.cancelLabel"
     (confirmed)="confirmAddExercises()"
     (cancelled)="cancelAddExercises()"/>
+
+<app-reorder-exercises-dialog
+    [open]="reorderOpen()"
+    [exercises]="exercises()"
+    [muscleGroupId]="muscleGroupEnum"
+    (closed)="reorderOpen.set(false)"
+    (reordered)="onExercisesReordered($event)"/>

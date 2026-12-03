@@ -8,10 +8,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 @EnableScheduling
 @EnableAsync
-public class MyWorkoutApiApplication {
+public class SetsApiApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(MyWorkoutApiApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(SetsApiApplication.class, args);
+    }
 
 }

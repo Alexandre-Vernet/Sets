@@ -25,8 +25,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ExerciseService {
@@ -184,6 +187,26 @@ public class ExerciseService {
             UserExerciseEntity userExerciseEntitySaved = userExerciseRepository.save(userExerciseEntityToSave);
             return exerciseMapper.toDtoUserExercise(userExerciseEntitySaved);
         }
+    }
+
+    @Transactional
+    public List<Exercise> reorderExercises(UserEntity userEntity, Long muscleGroupId, List<Long> exerciseIds) {
+        List<UserExerciseEntity> userExerciseEntityList = exerciseRepository.findAddedExercisesByMuscleGroupId(userEntity.getId(), muscleGroupId);
+
+        Map<Long, UserExerciseEntity> userExerciseEntityByExerciseId = userExerciseEntityList.stream()
+            .collect(Collectors.toMap(userExerciseEntity -> userExerciseEntity.getExercise().getId(), userExerciseEntity -> userExerciseEntity));
+
+        if (exerciseIds.size() != userExerciseEntityByExerciseId.size() || !userExerciseEntityByExerciseId.keySet().equals(new HashSet<>(exerciseIds))) {
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "Liste d'exercices invalide", HttpStatus.BAD_REQUEST);
+        }
+
+        for (int i = 0; i < exerciseIds.size(); i++) {
+            userExerciseEntityByExerciseId.get(exerciseIds.get(i)).setOrder(i + 1);
+        }
+
+        userExerciseRepository.saveAll(userExerciseEntityList);
+
+        return exerciseMapper.toDtoUserExercise(exerciseIds.stream().map(userExerciseEntityByExerciseId::get).toList());
     }
 
     private String getExerciseDescriptionTemplate(String exerciseName) {

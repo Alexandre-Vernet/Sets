@@ -309,6 +309,63 @@ public class ExerciseServiceTest {
 
     @Test
     @Transactional
+    void reorderExercises_shouldUpdateOrderAccordingToGivenExerciseIdsOrder() {
+        UserExerciseEntity userExerciseEntity1 = UserExerciseEntity.builder().order(1).user(userEntity).exercise(exerciseEntity).build();
+        UserExerciseEntity userExerciseEntity2 = UserExerciseEntity.builder().order(2).user(userEntity).exercise(exerciseEntity2).build();
+        UserExerciseEntity userExerciseEntity3 = UserExerciseEntity.builder().order(3).user(userEntity).exercise(exerciseEntity3).build();
+        userExerciseRepository.save(userExerciseEntity1);
+        userExerciseRepository.save(userExerciseEntity2);
+        userExerciseRepository.save(userExerciseEntity3);
+
+        List<Exercise> reorderedExerciseList = service.reorderExercises(userEntity, 1L, List.of(exerciseEntity3.getId(), exerciseEntity.getId(), exerciseEntity2.getId()));
+
+        assertEquals(3, reorderedExerciseList.size());
+        assertEquals(exerciseEntity3.getId(), reorderedExerciseList.get(0).getId());
+        assertEquals(1, reorderedExerciseList.get(0).getOrder());
+        assertEquals(exerciseEntity.getId(), reorderedExerciseList.get(1).getId());
+        assertEquals(2, reorderedExerciseList.get(1).getOrder());
+        assertEquals(exerciseEntity2.getId(), reorderedExerciseList.get(2).getId());
+        assertEquals(3, reorderedExerciseList.get(2).getOrder());
+
+        List<Exercise> exerciseListAfterReorder = service.findAddedExercisesByMuscleGroupId(userEntity, 1L);
+        assertEquals(List.of(exerciseEntity3.getId(), exerciseEntity.getId(), exerciseEntity2.getId()),
+            exerciseListAfterReorder.stream().map(Exercise::getId).toList());
+    }
+
+    @Test
+    @Transactional
+    void reorderExercises_shouldThrowExceptionWhenGivenExerciseIdsDoesntMatchAddedExercises() {
+        UserExerciseEntity userExerciseEntity1 = UserExerciseEntity.builder().order(1).user(userEntity).exercise(exerciseEntity).build();
+        UserExerciseEntity userExerciseEntity2 = UserExerciseEntity.builder().order(2).user(userEntity).exercise(exerciseEntity2).build();
+        userExerciseRepository.save(userExerciseEntity1);
+        userExerciseRepository.save(userExerciseEntity2);
+
+        ApiException apiException = assertThrows(ApiException.class,
+            () -> service.reorderExercises(userEntity, 1L, List.of(exerciseEntity2.getId(), exerciseEntity3.getId())));
+
+        assertEquals(ErrorCodeEnum.INVALID_REQUEST, apiException.getErrorCode());
+        assertEquals("Liste d'exercices invalide", apiException.getMessage());
+        assertEquals(HttpStatus.BAD_REQUEST, apiException.getHttpStatus());
+    }
+
+    @Test
+    @Transactional
+    void reorderExercises_shouldThrowExceptionWhenGivenExerciseIdsListHasWrongSize() {
+        UserExerciseEntity userExerciseEntity1 = UserExerciseEntity.builder().order(1).user(userEntity).exercise(exerciseEntity).build();
+        UserExerciseEntity userExerciseEntity2 = UserExerciseEntity.builder().order(2).user(userEntity).exercise(exerciseEntity2).build();
+        userExerciseRepository.save(userExerciseEntity1);
+        userExerciseRepository.save(userExerciseEntity2);
+
+        ApiException apiException = assertThrows(ApiException.class,
+            () -> service.reorderExercises(userEntity, 1L, List.of(exerciseEntity.getId())));
+
+        assertEquals(ErrorCodeEnum.INVALID_REQUEST, apiException.getErrorCode());
+        assertEquals("Liste d'exercices invalide", apiException.getMessage());
+        assertEquals(HttpStatus.BAD_REQUEST, apiException.getHttpStatus());
+    }
+
+    @Test
+    @Transactional
     void toggleExercise_shouldDeleteUserExercise() {
         ExerciseEntity exerciseEntity = exerciseRepository.findById(1L).orElseThrow(ExerciseNotFoundException::new);
 

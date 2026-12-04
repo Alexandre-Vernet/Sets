@@ -37,7 +37,8 @@ export class RestTimeBannerComponent {
         if (info) {
             this.router.navigate(['workout', 'workout-session', info.muscleGroup], {
                 queryParams: {
-                    tab: info.tab
+                    tab: info.tab,
+                    gymId: info.gymId
                 }
             })
         }

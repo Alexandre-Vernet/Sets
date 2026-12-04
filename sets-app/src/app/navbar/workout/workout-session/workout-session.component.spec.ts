@@ -10,6 +10,7 @@ import { AlertService } from '../../../services/alert.service';
 import { Exercise } from '../../../../interfaces/Exercise';
 import { MuscleGroupEnum } from '../../../../interfaces/MuscleGroupEnum';
 import { Workout } from '../../../../interfaces/Workout';
+import { RestTimeService } from '../../../services/rest-time.service';
 
 describe('WorkoutSessionComponent', () => {
     let fixture: ComponentFixture<WorkoutSessionComponent>;
@@ -155,6 +156,31 @@ describe('WorkoutSessionComponent', () => {
 
             expect(component['currentSessionUrl']()).toBe('/workout/workout-session/5?tab=2');
         });
+
+        it('scrolls the exercise rail so the newly active chip stays visible when the active step changes', () => {
+            vi.useFakeTimers();
+
+            // First real render of the "else" branch (still showing the skeleton until
+            // now): happens directly at the legPress step, so only its history fetch
+            // needs flushing, not squat's.
+            component['nextStep']();
+            httpMock.expectOne(`${ historyService.historyUrl }/last/${ legPress.id }`).flush(null);
+            fixture.detectChanges();
+            httpMock.expectOne(r => r.url === `${ historyService.historyUrl }/today/${ MuscleGroupEnum.JAMBES }/${ legPress.id }`)
+                .flush([]);
+
+            const container = fixture.nativeElement.querySelector('.exercise-rail') as HTMLElement;
+            const scrollToSpy = vi.fn();
+            Object.assign(container, { scrollTo: scrollToSpy });
+
+            vi.advanceTimersByTime(0);
+
+            expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+            const activeChip = container.querySelector('.rail-chip.active');
+            expect(activeChip?.textContent).toContain(legPress.name);
+
+            vi.useRealTimers();
+        });
     });
 
     describe('timer and workout creation', () => {
@@ -243,6 +269,23 @@ describe('WorkoutSessionComponent', () => {
             const req = httpMock.expectOne(workoutService.workoutUrl);
             expect(req.request.body.workout.gym).toBeUndefined();
             req.flush({ id: 1, date: new Date(), histories: [{ id: 10, exercise: squat }] });
+        });
+
+        // Regression test: the rest-time banner reads this saved info to rebuild the
+        // workout-session URL (including its gymId query param) when the user resumes
+        // the session from another page. Losing the gym here made the workout created
+        // after resuming silently drop the gym (bug fixed alongside this test).
+        it('saves the selected gym alongside the rest-time info when starting the timer', () => {
+            createComponent(3);
+            loadWithExercises();
+            const restTimeService = TestBed.inject(RestTimeService);
+            const workoutService = TestBed.inject(WorkoutService);
+
+            component['toggleTimer']();
+            httpMock.expectOne(workoutService.workoutUrl)
+                .flush({ id: 1, date: new Date(), histories: [{ id: 10, exercise: squat }] });
+
+            expect(restTimeService.getRestTimeInfo()?.gymId).toBe(3);
         });
     });
 

@@ -164,28 +164,20 @@ describe('ExercisesTableComponent', () => {
         });
 
         it('removes the history entry and keeps the rest when some remain', () => {
-            let resetEmitted = false;
-            component.resetWorkout.subscribe(() => resetEmitted = true);
-
             component['deleteHistory']({ id: 1 });
 
             httpMock.expectOne(`${ historyService.historyUrl }/1`).flush(null);
 
             expect(component.exercisesMade()).toEqual([{ id: 2, restTime: '/' }]);
-            expect(resetEmitted).toBe(false);
         });
 
-        it('emits resetWorkout once every history entry has been removed', () => {
-            let resetEmitted = false;
-            component.resetWorkout.subscribe(() => resetEmitted = true);
-
+        it('empties exercisesMade once every history entry has been removed', () => {
             component['deleteHistory']({ id: 1 });
             httpMock.expectOne(`${ historyService.historyUrl }/1`).flush(null);
             component['deleteHistory']({ id: 2 });
             httpMock.expectOne(`${ historyService.historyUrl }/2`).flush(null);
 
             expect(component.exercisesMade()).toEqual([]);
-            expect(resetEmitted).toBe(true);
         });
 
         it('shows an error alert when the deletion fails', () => {

@@ -19,6 +19,7 @@
     } @else {
         <div class="rail-row swipe-exclude">
             <div
+                #exerciseRail
                 class="exercise-rail"
                 [style.--progress.%]="exercises().length > 1 ? (activeStep() - 1) / (exercises().length - 1) * 100 : 100">
                 @for (exercise of exercises(); track exercise.id; let index = $index) {
@@ -145,7 +146,7 @@
             [(exercisesMade)]="exercisesMade"
             [exerciseId]="currentExercise()!.id!"
             [gymId]="gymId()"
-            (resetWorkout)="resetWorkout()"/>
+           />
     }
 </div>
 

@@ -87,14 +87,32 @@
     gap: 6px;
 }
 
-/* On the narrowest phones, the fixed-width columns leave too little room for
-   the two number-steppers (their decrement/increment buttons alone need
-   ~66px) — trim the secondary columns and the gap to give them space back. */
+/* Below 480px, the fixed-width columns leave too little room for the two
+   number-steppers (their decrement/increment buttons alone need ~66px) —
+   trim the secondary columns and the gap to give them space back. Most
+   phones (390-430px wide) fall in this range, not just the narrowest ones:
+   without this, a 3-digit weight like "200" gets clipped on any screen
+   under 480px, not only on the smallest devices. The rest-time column keeps
+   enough room for "MM:SS" (~33px, see the `.history-rest` rule below) —
+   shrinking it further would make it overflow into the delete button next
+   to it, which is exactly the opposite of what this is trying to fix. The
+   check/delete buttons shrink to match their own column (see below) so they
+   don't overflow it either. */
+@media (max-width: 480px) {
+    .history-columns,
+    .history-row {
+        grid-template-columns: 1.3fr 1fr 28px 40px 28px;
+        gap: 4px;
+    }
+}
+
+/* Narrower still: trim further so the number-steppers (shrunk further too,
+   see number-stepper.component.scss) keep enough room for their value. */
 @media (max-width: 360px) {
     .history-columns,
     .history-row {
-        grid-template-columns: 1.3fr 1fr 32px 36px 32px;
-        gap: 4px;
+        grid-template-columns: 1.3fr 1fr 24px 38px 24px;
+        gap: 3px;
     }
 }
 
@@ -109,9 +127,7 @@
     }
 }
 
-.history-scroll {
-    max-height: 220px;
-    overflow-y: auto;
+.history-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -156,6 +172,36 @@
     }
 }
 
+/* Match the shrinking `history-check`/`history-delete` grid columns above: a
+   button fixed at 32px would overflow a narrower column and spill onto its
+   neighbor (the delete button overlapping the rest-time text) instead of
+   shrinking with it. */
+@media (max-width: 480px) {
+    .history-check,
+    .history-delete {
+        width: 28px;
+        height: 28px;
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+    }
+}
+
+@media (max-width: 360px) {
+    .history-check,
+    .history-delete {
+        width: 24px;
+        height: 24px;
+
+        svg {
+            width: 11px;
+            height: 11px;
+        }
+    }
+}
+
 .history-check.checked {
     background: var(--p-primary-color);
     color: #ffffff;
@@ -169,4 +215,10 @@
     text-align: center;
     font-size: .82rem;
     color: var(--p-text-muted-color);
+    // Safety net, not the fix itself: the column is already sized for
+    // "MM:SS" (see the breakpoints above) — this just avoids spilling onto
+    // the delete button next to it if a future format change makes the
+    // value wider again.
+    white-space: nowrap;
+    overflow: hidden;
 }

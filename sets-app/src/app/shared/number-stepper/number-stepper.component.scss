@@ -90,6 +90,67 @@
     font-weight: 600;
 }
 
+/* The default (non-compact) variant fills its block's full width (see
+   `.controls-grid`/`.control-block` in workout-session.component.scss, or
+   `.cardio-duration` in dialog-select-cardio-exercise), split 1fr/1fr with
+   another field next to it. Its buttons/gaps/padding don't scale down with
+   viewport width, so on most phones (under ~400px) they leave too little
+   room for the value — a 3-digit weight like "200" gets its last digit
+   clipped. Shrink the chrome around the value on narrow screens so the
+   value itself keeps enough room; `max-width` on the input also grows to
+   8ch here, same reason as the sibling `input` rule above. */
+@media (max-width: 480px) {
+    .number-stepper {
+        gap: 6px;
+        padding: 3px;
+    }
+
+    .stepper-btn {
+        width: 30px;
+        height: 30px;
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    .stepper-value input {
+        font-size: 1.05rem;
+        max-width: 8ch;
+    }
+
+    .stepper-suffix {
+        font-size: .78rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .number-stepper {
+        gap: 4px;
+        padding: 2px;
+    }
+
+    .stepper-btn {
+        width: 26px;
+        height: 26px;
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    .stepper-value input {
+        font-size: .95rem;
+        max-width: 8ch;
+    }
+
+    .stepper-suffix {
+        font-size: .7rem;
+    }
+}
+
 .number-stepper.compact {
     gap: 4px;
     padding: 3px;
@@ -115,21 +176,59 @@
 }
 
 /* The compact variant sits in the exercises-table's two-field row (see
-   exercises-table.component.scss) — shrink a touch on the narrowest phones
-   so both fields plus their +/- buttons still fit side by side. */
-@media (max-width: 360px) {
+   exercises-table.component.scss) — shrink on narrow phones so both fields
+   plus their +/- buttons still fit side by side. `max-width` grows to 8ch
+   here (rather than shrinking further) because it scales with `font-size`:
+   at a given breakpoint's font-size, 6ch wasn't wide enough to fit a 3-digit
+   weight or a half-step decimal (e.g. "497.5") without clipping the end of
+   the value — see the sibling `input` comment above. */
+@media (max-width: 480px) {
     .number-stepper.compact {
-        gap: 3px;
+        gap: 2px;
         padding: 2px;
 
         .stepper-btn {
-            width: 25px;
-            height: 25px;
+            width: 23px;
+            height: 23px;
+
+            svg {
+                width: 11px;
+                height: 11px;
+            }
         }
 
         .stepper-value input {
             font-size: .9rem;
-            max-width: 6ch;
+            max-width: 8ch;
+        }
+
+        .stepper-suffix {
+            font-size: .68rem;
+        }
+    }
+}
+
+@media (max-width: 360px) {
+    .number-stepper.compact {
+        gap: 1px;
+
+        .stepper-btn {
+            width: 20px;
+            height: 20px;
+
+            svg {
+                width: 10px;
+                height: 10px;
+            }
+        }
+
+        .stepper-value input {
+            font-size: .8rem;
+            max-width: 8ch;
+        }
+
+        .stepper-suffix {
+            font-size: .6rem;
         }
     }
 }

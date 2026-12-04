@@ -4,9 +4,11 @@ import {
     Component,
     computed,
     effect,
+    ElementRef,
     inject,
     input,
-    signal
+    signal,
+    ViewChild
 } from '@angular/core';
 import { filter, map } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -55,7 +57,6 @@ import { I18N } from '../../../shared/i18n/i18n';
 export class WorkoutSessionComponent {
 
     protected readonly i18n = I18N.workout.workoutSession;
-    protected readonly DEFAULT_VALUE_REST_TIME = DEFAULT_VALUE_REST_TIME;
     protected readonly NO_EXERCISES_DIALOG = NO_EXERCISES_DIALOG;
     protected readonly confirmNoExercisesOpen = signal(false);
     protected readonly reorderOpen = signal(false);
@@ -89,6 +90,8 @@ export class WorkoutSessionComponent {
     protected readonly animationId = signal(0);
     private currentTab!: number;
 
+    @ViewChild('exerciseRail') private exerciseRail?: ElementRef<HTMLElement>;
+
     protected readonly isResting = computed(() =>
         this.restTimeService.restTime() !== DEFAULT_VALUE_REST_TIME
     );
@@ -115,6 +118,11 @@ export class WorkoutSessionComponent {
             this.muscleGroupEnum = this.muscleGroupId();
             this.findExercises();
         });
+
+        effect(() => {
+            this.activeStep();
+            setTimeout(() => this.scrollActiveChipIntoView(), 0);
+        });
     }
 
     protected toggleTimer() {
@@ -123,7 +131,8 @@ export class WorkoutSessionComponent {
         } else {
             this.restTimeService.saveRestTimeInfo({
                 muscleGroup: this.muscleGroupEnum,
-                tab: this.currentTab
+                tab: this.currentTab,
+                gymId: this.gymId()
             });
             this.startTimer();
             this.createWorkout();
@@ -158,9 +167,6 @@ export class WorkoutSessionComponent {
 
     protected onUnilateralChange(value: boolean) {
         this.formWorkout.controls.unilateral.setValue(value);
-    }
-
-    protected resetWorkout() {
     }
 
     protected confirmAddExercises() {
@@ -242,6 +248,17 @@ export class WorkoutSessionComponent {
         }
     }
 
+    private scrollActiveChipIntoView() {
+        const container = this.exerciseRail?.nativeElement;
+        const activeChip = container?.querySelector<HTMLElement>('.rail-chip.active');
+        if (!container || !activeChip) {
+            return;
+        }
+
+        const targetScrollLeft = activeChip.offsetLeft - (container.clientWidth - activeChip.offsetWidth) / 2;
+        container.scrollTo({ left: targetScrollLeft, behavior: 'smooth' });
+    }
+
     private setTabUrl(index?: number) {
         if (index !== undefined) {
             this.router.navigate([], {
@@ -275,8 +292,10 @@ export class WorkoutSessionComponent {
 
     private stopTimer() {
         if (this.exercisesMade().length > 0) {
-            const { minutes, seconds, centiseconds } = this.restTimeService.restTime();
-            const formattedRestTime = `${ minutes.toString().padStart(2, '0') }:${ seconds.toString().padStart(2, '0') }:${ centiseconds.toString().padStart(2, '0') }`;
+            const { minutes, seconds } = this.restTimeService.restTime();
+            // No centiseconds here: unlike the live countdown (RestTimePipe), this value is
+            // only ever shown once stored in a history row, where that precision isn't readable.
+            const formattedRestTime = `${ minutes.toString().padStart(2, '0') }:${ seconds.toString().padStart(2, '0') }`;
 
             this.exercisesMade.update(list => {
                 const last = list[list.length - 1];

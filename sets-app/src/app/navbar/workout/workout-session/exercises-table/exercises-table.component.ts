@@ -6,7 +6,6 @@ import {
     inject,
     input,
     model,
-    output,
     untracked,
     ViewChild
 } from '@angular/core';
@@ -31,9 +30,8 @@ export class ExercisesTableComponent {
     exerciseId = input.required<number>();
     gymId = input<number | undefined>(undefined);
     exercisesMade = model.required<History[]>();
-    resetWorkout = output<void>();
 
-    @ViewChild('historyScroll') private historyScroll!: ElementRef<HTMLElement>;
+    @ViewChild('historyList') private historyList!: ElementRef<HTMLElement>;
 
     private readonly historyService = inject(HistoryService);
     private readonly alertService = inject(AlertService);
@@ -41,7 +39,7 @@ export class ExercisesTableComponent {
     constructor() {
         effect(() => {
             this.exercisesMade();
-            setTimeout(() => this.scrollBottomTable(), 100);
+            setTimeout(() => this.scrollToLastRow(), 100);
         });
 
         // Only exerciseId is a tracked dependency here: muscleGroupId and gymId are fixed
@@ -53,11 +51,11 @@ export class ExercisesTableComponent {
         });
     }
 
-    private scrollBottomTable() {
-        const container = this.historyScroll?.nativeElement;
-        if (container) {
-            container.scrollTop = container.scrollHeight;
-        }
+    // The history list grows with the page rather than scrolling in its own box (see
+    // exercises-table.component.scss) — scroll the newest row into the page's viewport
+    // instead of setting a (no longer existing) internal scroll position.
+    private scrollToLastRow() {
+        this.historyList?.nativeElement.lastElementChild?.scrollIntoView({ block: 'nearest' });
     }
 
     // Allow ony 1/2 fractions
@@ -96,13 +94,7 @@ export class ExercisesTableComponent {
     protected deleteHistory(history: History) {
         this.historyService.delete(history)
             .subscribe({
-                next: () => {
-                    this.exercisesMade.update(list => list.filter(e => e.id !== history.id));
-
-                    if (this.exercisesMade().length === 0) {
-                        this.resetWorkout.emit();
-                    }
-                },
+                next: () => this.exercisesMade.update(list => list.filter(e => e.id !== history.id)),
                 error: (err) =>
                     this.alertService.show({
                         severity: 'error',

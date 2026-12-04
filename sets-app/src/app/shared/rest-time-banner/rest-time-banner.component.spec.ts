@@ -57,13 +57,13 @@ describe('RestTimeBannerComponent', () => {
         expect(stopSpy).toHaveBeenCalledOnce();
     });
 
-    it('redirectToWorkout() navigates back to the in-progress workout session', () => {
-        restTimeService.saveRestTimeInfo({ muscleGroup: 2, tab: 3 });
+    it('redirectToWorkout() navigates back to the in-progress workout session, keeping its gym', () => {
+        restTimeService.saveRestTimeInfo({ muscleGroup: 2, tab: 3, gymId: 7 });
         const navigateSpy = vi.spyOn(router, 'navigate');
 
         component['redirectToWorkout']();
 
-        expect(navigateSpy).toHaveBeenCalledWith(['workout', 'workout-session', 2], { queryParams: { tab: 3 } });
+        expect(navigateSpy).toHaveBeenCalledWith(['workout', 'workout-session', 2], { queryParams: { tab: 3, gymId: 7 } });
     });
 
     it('redirectToWorkout() does nothing when there is no saved session to resume', () => {

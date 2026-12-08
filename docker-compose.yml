@@ -1,6 +1,7 @@
 version: '3'
 services:
   sets-app:
+    container_name: sets-app
     restart: always
     image: alexv31/sets:app
     networks:
@@ -9,6 +10,7 @@ services:
       - "3020:80"
 
   sets-api:
+    container_name: sets-api
     restart: always
     image: alexv31/sets:api
     depends_on:
@@ -46,6 +48,7 @@ services:
       - "4020:80"
 
   sets-db:
+    container_name: sets-db
     image: postgres:17
     restart: always
     networks:
